@@ -1,0 +1,58 @@
+name: Chart benchmarks
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: chart-benchmarks
+  cancel-in-progress: false
+jobs:
+  charts:
+    name: Native chart history benchmark
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GOMAXPROCS: '4'
+      GOPRIVATE: github.com/PapilioVPN/*
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+      - name: Authenticate the private Bridge dependency
+        env:
+          BRIDGE_READ_TOKEN: ${{ secrets.BRIDGE_READ_TOKEN }}
+        run: |
+          test -n "$BRIDGE_READ_TOKEN"
+          umask 077
+          printf 'machine github.com\nlogin x-access-token\npassword %s\n' "$BRIDGE_READ_TOKEN" > "$HOME/.netrc"
+      - name: Record runner and revision
+        run: |
+          mkdir -p benchmark-results
+          {
+            git rev-parse HEAD
+            go version
+            lscpu
+            free -h
+            df -h .
+            docker version
+            cat deploy/compose.benchmark.yml
+          } > benchmark-results/environment.txt
+      - name: Prepare isolated native services
+        run: ./install.sh test
+      - name: Measure chart reads at 1, 10 and 30 series
+        run: |
+          set -o pipefail
+          ./run.sh test benchmark -benchtime=30x -cpu=4 -v 2>&1 | tee benchmark-results/charts.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: chart-benchmarks-${{ github.run_id }}
+          path: benchmark-results/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Remove dependency credentials
+        if: always()
+        run: rm -f "$HOME/.netrc"

@@ -1,0 +1,13 @@
+# Disposable benchmark resources; runtime installations do not use this override.
+services:
+  postgres:
+    cpus: 2
+    mem_limit: 1g
+    command:
+      - postgres
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - work_mem=8MB
+      - -c
+      - maintenance_work_mem=64MB

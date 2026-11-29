@@ -1,0 +1,95 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  checks:
+    name: CI result
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      GOPRIVATE: github.com/PapilioVPN/*
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+      - name: Authenticate the private Bridge dependency
+        env:
+          BRIDGE_READ_TOKEN: ${{ secrets.BRIDGE_READ_TOKEN }}
+        run: |
+          test -n "$BRIDGE_READ_TOKEN"
+          umask 077
+          printf 'machine github.com\nlogin x-access-token\npassword %s\n' "$BRIDGE_READ_TOKEN" > "$HOME/.netrc"
+      - name: Prepare the shared test environment once
+        run: ./install.sh test
+      - run: make lint
+      - name: Validate native GitHub Actions workflows
+        run: |
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/actionlint.tar.gz" https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -shellcheck=''
+      - name: Run all tests with one isolated service set
+        run: ./run.sh test all
+      - run: make build package
+      - name: Build and smoke-test the runtime package
+        run: |
+          API_IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}:sha-$GITHUB_SHA"
+          docker build --secret "id=netrc,src=$HOME/.netrc" --file deploy/Dockerfile --label "org.opencontainers.image.revision=$GITHUB_SHA" --tag "$API_IMAGE" .
+          ./scripts/ci/smoke.sh "$API_IMAGE"
+          docker save "$API_IMAGE" | gzip > "$RUNNER_TEMP/price-api-image.tar.gz"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: checked-image-${{ github.sha }}
+          path: ${{ runner.temp }}/price-api-image.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+      - name: Remove dependency credentials
+        if: always()
+        run: rm -f "$HOME/.netrc"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: checks-${{ github.sha }}
+          path: dist/
+          if-no-files-found: warn
+  image:
+    name: Publish tested API image
+    needs: checks
+    if: needs.checks.result == 'success' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    permissions:
+      contents: read
+      actions: read
+      packages: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Load the exact tested image
+        run: |
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "checked-image-$GITHUB_SHA" --dir "$RUNNER_TEMP/release"
+          docker load --input "$RUNNER_TEMP/release/price-api-image.tar.gz"
+      - name: Publish the verified revision
+        run: |
+          API_IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}:sha-$GITHUB_SHA"
+          test "$(docker image inspect "$API_IMAGE" --format '{{index .Config.Labels "org.opencontainers.image.revision"}}')" = "$GITHUB_SHA"
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push "$API_IMAGE"
+          echo "Published $API_IMAGE" >> "$GITHUB_STEP_SUMMARY"
+      - name: Remove registry login
+        if: always()
+        run: docker logout ghcr.io

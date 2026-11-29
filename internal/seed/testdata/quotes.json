@@ -1,0 +1,237 @@
+{
+  "goldika_quotes": {
+    "data": {
+      "price": {
+        "id": 441023,
+        "buy": 247883583,
+        "sell": 242004921,
+        "createdAt": "2026-11-18T06:00:18.000000Z",
+        "created_at": "2026-11-18T06:00:18.000000Z"
+      },
+      "discounted_price": {
+        "buy": 247883583,
+        "sell": 242004921
+      },
+      "discounts": []
+    }
+  },
+  "miligold_quotes": {
+    "code": 0,
+    "data": {
+      "date": "2026-11-18T09:34:30",
+      "price18": 244390
+    },
+    "message": "عملیات با موفقیت انجام شد."
+  },
+  "taline_quotes": {
+    "prices": [
+      {
+        "symbol": "GOLD18",
+        "title": "گرم طلا عیار ۱۸",
+        "status": "enabled",
+        "price": {
+          "sell": 24667,
+          "buy": 24471,
+          "highest": 24608,
+          "lowest": 24493
+        },
+        "direction": "up",
+        "date": {
+          "utc_timestamp": "2026-11-18T06:04:02.138384Z",
+          "datetime": "2026-11-18 09:34:02",
+          "datetime_full": "2026-11-18T09:34:02.138414+0330",
+          "iran_timestamp": "2026-11-18T09:34:02.138421+03:30",
+          "jdatetime": "1405-08-27 09:34:02",
+          "jdatetime_short": "09:34",
+          "date_description": "30 ثانیه قبل"
+        },
+        "visibility": [
+          "NOTIFICATION-COLLAPS",
+          "NOTIFICATION-EXPAND",
+          "WIDGET-DARK-4x1",
+          "WIDGET-LIGHT-4x1",
+          "WIDGET-DARK-4x2",
+          "WIDGET-LIGHT-4x2",
+          "WIDGET-DARK-4x3",
+          "WIDGET-LIGHT-4x3"
+        ]
+      }
+    ]
+  },
+  "technogold_quotes": {
+    "succeed": true,
+    "message": "درخواست شما با موفقیت انجام شد.",
+    "results": {
+      "sell_price": 24245783,
+      "buy_price": 24551145,
+      "buy_price_limit_weight": 492000,
+      "sell_price_limit_weight": 485000,
+      "tradeable": {
+        "min_buy_price": 0,
+        "min_sell_price": 0,
+        "min_buy_weight": 0.02,
+        "min_sell_weight": 0.02,
+        "sell_wage": 121229,
+        "buy_wage": 0
+      }
+    }
+  },
+  "wallgold_quotes": {
+    "result": {
+      "price": "24429000",
+      "priceExpiresAt": "2026-11-19T06:03:19.483157Z",
+      "currentTime": "2026-11-18T06:04:04.289943Z",
+      "ttl": 86355.193214
+    },
+    "message": "عملیات با موفقیت انجام شد",
+    "success": true
+  },
+  "digikala_quotes": {
+    "gold18": {
+      "price": 245793,
+      "ttl": 60
+    },
+    "silver999": {
+      "price": 4167,
+      "ttl": 60
+    }
+  },
+  "talasea_quotes": {
+    "price": "24589",
+    "minOrderValue": 100000,
+    "minSellOrderValue": 100000,
+    "feeTable": [
+      {
+        "min": 0,
+        "fee": 0.01
+      }
+    ],
+    "totalOrder30dayValues": 0,
+    "minDeposit": 5000,
+    "maxDeposit": 400000000,
+    "maxOrderValue": 1000000000,
+    "fee": 0.01,
+    "percentageCreditLoan": 40,
+    "goldInstallmentPercent": 0.055,
+    "change24h": "-0.82",
+    "disableBuyMessage": "",
+    "disableSellMessage": "",
+    "disableSell": false,
+    "disableBuy": false,
+    "disableMargin": false,
+    "disableMarginMessage": "کاربر گرامی، سرویس مورد نظر در دسترس نمیباشد",
+    "disableLimit": false,
+    "disableLimitMessage": "کاربر گرامی، سرویس مورد نظر در دسترس نمیباشد"
+  },
+  "gold_api_xau": {
+    "currency": "USD",
+    "currencySymbol": "$",
+    "exchangeRate": 1.0,
+    "name": "Gold",
+    "price": 3790.199951,
+    "symbol": "XAU",
+    "updatedAt": "2026-11-18T06:04:30Z",
+    "updatedAtReadable": "a few seconds ago"
+  },
+  "gold_api_xag": {
+    "currency": "USD",
+    "currencySymbol": "$",
+    "exchangeRate": 1.0,
+    "name": "Silver",
+    "price": 45.93,
+    "symbol": "XAG",
+    "updatedAt": "2026-11-18T06:04:29Z",
+    "updatedAtReadable": "a few seconds ago"
+  },
+  "wallex_usdt": {
+    "result": {
+      "ask": [
+        {
+          "price": 269836,
+          "quantity": 34.03,
+          "sum": "9182519.08"
+        }
+      ],
+      "bid": [
+        {
+          "price": 269795,
+          "quantity": 881.52,
+          "sum": "237829688.4"
+        }
+      ]
+    }
+  },
+  "nobitex_usdt": {
+    "stats": {
+      "usdt-rls": {
+        "isClosed": false,
+        "bestSell": "2701360",
+        "bestBuy": "2699720",
+        "volumeSrc": "2143547.2801353666",
+        "volumeDst": "5788952267496.659545885",
+        "latest": "2699720",
+        "mark": "2700540",
+        "dayLow": "2691020",
+        "dayHigh": "2720000",
+        "dayOpen": "2706000",
+        "dayClose": "2699720",
+        "dayChange": "-0.23"
+      }
+    }
+  },
+  "tgju_quotes": {
+    "current": {
+      "tgju_gold_irg18": {
+        "p": "245031000",
+        "h": "245821000",
+        "l": "244961000",
+        "d": "630000",
+        "dp": 0.26,
+        "dt": "low",
+        "t": "۰۹:۳۴:۱۱",
+        "t_en": "09:34:11",
+        "t-g": "۰۹:۳۴:۱۱",
+        "ts": "2026-11-18 09:34:11"
+      },
+      "tgju_gold_irg18_buy": {
+        "p": "243355000",
+        "h": "244085000",
+        "l": "243215000",
+        "d": "640000",
+        "dp": 0.26,
+        "dt": "low",
+        "t": "۰۹:۳۴:۱۱",
+        "t_en": "09:34:11",
+        "t-g": "۰۹:۳۴:۱۱",
+        "ts": "2026-11-18 09:34:11"
+      },
+      "silver_999": {
+        "p": "4,188,300",
+        "h": "4,419,200",
+        "l": "3,926,600",
+        "d": "208,800",
+        "dp": 4.99,
+        "dt": "low",
+        "t": "۰۸:۱۱:۱۱",
+        "t_en": "08:11:11",
+        "t-g": "۰۸:۱۱:۱۱",
+        "ts": "2026-11-18 08:11:11"
+      },
+      "price_dollar_rl": {
+        "p": "2,667,100",
+        "h": "2,699,000",
+        "l": "2,666,600",
+        "d": "0",
+        "dp": 0,
+        "dt": "",
+        "t": "۲۶ آبان",
+        "t_en": "17 Nov",
+        "t-g": "۲۶ آبان",
+        "ts": "2026-11-17 00:00:00"
+      }
+    }
+  },
+  "estjt_quotes": "<!doctype html><html><head><meta charset=\"utf-8\"></head><body><table><tr><td>طلای ۱۸ عیار</td><td>۲۴٫۶۰۴٫۱۰۰</td></tr></table></body></html>",
+  "alanchand_gold": "<!doctype html><meta charset=\"utf-8\"><b data-live=\"g.18ayar\" data-f=\"s\">۲۴,۴۹۳,۲۸۰</b><span data-live=\"g.18ayar\" data-f=\"s\">۲۴,۴۹۳,۲۸۰</span>",
+  "alanchand_currency": "<!doctype html><meta charset=\"utf-8\"><b data-live=\"c.usd\" data-f=\"s\" data-n=\"267400\">۲۶۷,۴۰۰</b><table><tr><td class=\"buy\" data-live=\"c.usd\" data-f=\"b\">۲۶۴,۷۵۰</td></tr></table>"
+}

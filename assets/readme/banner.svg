@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" role="img" aria-labelledby="title desc">
+  <title id="title">PapilioVPN Price API</title>
+  <desc id="desc">PapilioVPN butterfly and a market-price chart on a deep violet background.</desc>
+  <defs>
+    <linearGradient id="background" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#17152c"/>
+      <stop offset="1" stop-color="#0c2033"/>
+    </linearGradient>
+    <linearGradient id="violet" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#ee7bff"/>
+      <stop offset="1" stop-color="#6273ff"/>
+    </linearGradient>
+    <linearGradient id="cyan" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#61a4ff"/>
+      <stop offset="1" stop-color="#43e8d7"/>
+    </linearGradient>
+    <linearGradient id="fill" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#56e4d7" stop-opacity=".27"/>
+      <stop offset="1" stop-color="#56e4d7" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="1198" height="398" rx="28" fill="url(#background)" stroke="#384364" stroke-width="2"/>
+  <g transform="translate(64 50) scale(.2)">
+    <path fill="url(#violet)" d="M10 12C6-8 99 5 166 107 118 181 15 142 10 12Z"/>
+    <path fill="url(#cyan)" d="M308 12C312-8 226 1 166 107 201 179 300 152 308 12Z"/>
+    <path fill="url(#violet)" d="M166 107C128 155 36 137 46 232 47 249 120 231 166 164 212 229 277 251 279 232 286 151 205 145 196 119 182 110 174 108 166 107Z"/>
+  </g>
+  <g font-family="Inter, Segoe UI, Arial, sans-serif">
+    <text x="145" y="79" fill="#d8d9ef" font-size="20" font-weight="700" letter-spacing="4">PAPILIOVPN</text>
+    <text x="62" y="220" fill="#fafaff" font-size="88" font-weight="700" letter-spacing="-4">Price API</text>
+    <text x="67" y="266" fill="#c8cae7" font-size="25">Market prices for PapilioVPN services</text>
+    <text x="68" y="333" fill="#76eade" font-size="14" font-weight="700" letter-spacing="3">ASSETS  /  RATES  /  LIVE UPDATES</text>
+  </g>
+  <rect x="680" y="60" width="452" height="280" rx="18" fill="#102035" stroke="#334963"/>
+  <path d="M715 130H1097M715 170H1097M715 210H1097M715 250H1097M715 290H1097M755 112V290M825 112V290M895 112V290M965 112V290M1035 112V290" fill="none" stroke="#293f56"/>
+  <path d="M715 264 755 247 793 257 837 203 880 216 918 173 957 191 1001 148 1035 156 1082 121V290H715Z" fill="url(#fill)"/>
+  <path d="M715 264 755 247 793 257 837 203 880 216 918 173 957 191 1001 148 1035 156 1082 121" fill="none" stroke="url(#cyan)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="1082" cy="121" r="11" fill="#44e9d8" opacity=".18"/>
+  <circle cx="1082" cy="121" r="5" fill="#80fff0"/>
+</svg>

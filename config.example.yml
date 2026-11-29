@@ -1,0 +1,106 @@
+http:
+  address: 0.0.0.0:8080
+  read_timeout: 10s
+  write_timeout: 15s
+  idle_timeout: 60s
+  shutdown_timeout: 10s
+  request_timeout: 5s
+  max_body_bytes: 65536
+  default_limit: 50
+  max_limit: 250
+  max_batch_size: 250
+postgres:
+  url: postgres://price:change-me@postgres:5432/price?sslmode=disable
+  max_connections: 5
+  migration_timeout: 30s
+redis:
+  url: redis://redis:6379/0
+jobs:
+  redis_url: redis://redis:6379/1
+  concurrency: 4
+  queues:
+    sources: 1
+    pricing: 1
+  shutdown_timeout: 5s
+  task_check_interval: 1s
+logins:
+  queue: sources
+  timeout: 1m
+  max_retry: 0
+  retention: 24h
+  max_response_bytes: 1048576
+engine:
+  configuration_cache_ttl: 30s
+  queue: pricing
+  timeout: 1m
+  max_retry: 0
+  retention: 24h
+  max_response_bytes: 1048576
+calculator:
+  configuration_cache_ttl: 30s
+  queue: pricing
+  timeout: 30s
+  max_retry: 0
+  retention: 24h
+bubbles:
+  queue: pricing
+  timeout: 30s
+  max_retry: 0
+  retention: 24h
+charts:
+  history:
+    minute_keep: 720h
+    hour_keep: 8760h
+    compaction_interval: 1m
+  periods:
+    daily:
+      span: 24h
+      interval: 5m
+    weekly:
+      span: 168h
+      interval: 30m
+    monthly:
+      span: 720h
+      interval: 2h
+    six_monthly:
+      span: 4320h
+      interval: 12h
+    yearly:
+      span: 8760h
+      interval: 24h
+    archive:
+      months: 60
+  max_read_candles: 600000
+  batch_size: 5000
+  interval: 1m
+  flush_interval: 1m
+  queue: pricing
+  timeout: 30s
+  max_retry: 0
+  retention: 24h
+auth:
+  algorithm: HS256
+  # Set the Core-API signing key here. Never commit private config.yml.
+  key: ""
+  pricing_scope: pricing
+health:
+  timeout: 2s
+  url: http://127.0.0.1:8080/health
+  check_timeout: 3s
+
+# Existing NATS/JetStream infrastructure is required only when enabled.
+bridge:
+  enabled: false
+  url: nats://nats:4222
+  subject: pricing.assets.prices.v1
+  stream: PRICING
+  connect_timeout: 5s
+
+websocket:
+  enabled: true
+  channel: pricing:assets:updates
+  # Empty means same-host origins only. Add frontend hosts, without URL schemes.
+  origin_patterns: []
+  max_connections: 100
+  max_message_bytes: 1024
+  write_timeout: 5s

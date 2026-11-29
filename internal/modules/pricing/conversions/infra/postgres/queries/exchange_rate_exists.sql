@@ -1,0 +1,1 @@
+SELECT EXISTS (SELECT 1 FROM assets WHERE code = $1);

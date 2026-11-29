@@ -1,0 +1,2 @@
+INSERT INTO asset_candles (asset_id, interval_seconds, timestamp, open, high, low, close, first_sample_at, last_sample_at)
+SELECT * FROM UNNEST($1::bigint[], $2::bigint[], $3::bigint[], $4::bigint[], $5::bigint[], $6::bigint[], $7::bigint[], $8::bigint[], $9::bigint[]) ON CONFLICT (asset_id, interval_seconds, timestamp) DO UPDATE SET open=EXCLUDED.open, high=EXCLUDED.high, low=EXCLUDED.low, close=EXCLUDED.close, first_sample_at=EXCLUDED.first_sample_at, last_sample_at=EXCLUDED.last_sample_at;

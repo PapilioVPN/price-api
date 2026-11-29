@@ -1,0 +1,78 @@
+name: Deploy sandbox
+on:
+  workflow_dispatch:
+    inputs:
+      release_sha:
+        description: Complete current main revision
+        required: true
+        type: string
+      ci_run_id:
+        description: Successful CI run for the exact revision
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+  packages: read
+concurrency:
+  group: sandbox-deployment
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      RELEASE_SHA: ${{ inputs.release_sha }}
+      CI_RUN_ID: ${{ inputs.ci_run_id }}
+      GH_TOKEN: ${{ github.token }}
+      DEPLOY_TARGET: ${{ vars.SANDBOX_DEPLOY_TARGET }}
+      DEPLOY_BASE: ${{ vars.SANDBOX_DEPLOY_BASE }}
+      HEALTH_URL: ${{ vars.SANDBOX_HEALTH_URL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - name: Verify exact successful main CI
+        run: ./scripts/ci/release.sh
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.RELEASE_SHA }}
+          persist-credentials: false
+      - name: Obtain the exact tested image
+        run: |
+          API_IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}:sha-$RELEASE_SHA"
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker pull "$API_IMAGE"
+          test "$(docker image inspect "$API_IMAGE" --format '{{index .Config.Labels "org.opencontainers.image.revision"}}')" = "$RELEASE_SHA"
+          mkdir -p "$RUNNER_TEMP/release"
+          docker save "$API_IMAGE" | gzip > "$RUNNER_TEMP/release/price-api-image.tar.gz"
+      - name: Publish to the isolated sandbox service
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.SANDBOX_DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.SANDBOX_DEPLOY_KNOWN_HOSTS }}
+        run: |
+          ./scripts/ci/release.sh
+          [[ $DEPLOY_TARGET =~ ^[a-zA-Z0-9_.-]+@[a-zA-Z0-9_.-]+$ ]]
+          [[ $DEPLOY_BASE =~ ^/[a-zA-Z0-9_/-]+$ ]]
+          test -n "$HEALTH_URL"
+          test -n "$DEPLOY_SSH_KEY"
+          test -n "$DEPLOY_KNOWN_HOSTS"
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+          trap 'rm -f ~/.ssh/id_ed25519' EXIT
+          expected=$(sha256sum deploy/deploy.sh | cut -d ' ' -f 1)
+          actual=$(ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$DEPLOY_TARGET" 'sha256sum /usr/local/sbin/price-api-deploy' | cut -d ' ' -f 1)
+          test "$actual" = "$expected"
+          scp -o BatchMode=yes -o StrictHostKeyChecking=yes "$RUNNER_TEMP/release/price-api-image.tar.gz" "$DEPLOY_TARGET:$DEPLOY_BASE/incoming/$RELEASE_SHA.tar.gz"
+          API_IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}:sha-$RELEASE_SHA"
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$DEPLOY_TARGET" "sudo /usr/local/sbin/price-api-deploy $RELEASE_SHA $DEPLOY_BASE $API_IMAGE"
+      - name: Verify public application health
+        run: |
+          curl --fail --silent --show-error --retry 3 --retry-all-errors --max-time 20 "$HEALTH_URL" | jq --exit-status '.success == true and .data.status == "ok"'
+          echo "Deployed $RELEASE_SHA to the sandbox." >> "$GITHUB_STEP_SUMMARY"
+      - name: Remove registry login
+        if: always()
+        run: docker logout ghcr.io

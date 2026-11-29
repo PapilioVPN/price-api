@@ -1,0 +1,3 @@
+SELECT id, group_id, title, code, is_active, website_url, icon_url, color, created_at, updated_at
+FROM providers
+WHERE code = ANY($1::text[]);

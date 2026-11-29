@@ -1,0 +1,12 @@
+.git
+.github
+.codex
+.local
+bin
+dist
+test-results
+AGENTS.md
+TASKS.md
+config.yml
+.env*
+**/*_test.go
