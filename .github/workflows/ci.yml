@@ -16,8 +16,6 @@ jobs:
     name: CI result
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    env:
-      GOPRIVATE: github.com/PapilioVPN/*
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -26,13 +24,6 @@ jobs:
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: go.mod
-      - name: Authenticate the private Bridge dependency
-        env:
-          BRIDGE_READ_TOKEN: ${{ secrets.BRIDGE_READ_TOKEN }}
-        run: |
-          test -n "$BRIDGE_READ_TOKEN"
-          umask 077
-          printf 'machine github.com\nlogin x-access-token\npassword %s\n' "$BRIDGE_READ_TOKEN" > "$HOME/.netrc"
       - name: Prepare the shared test environment once
         run: ./install.sh test
       - run: make lint
@@ -48,7 +39,7 @@ jobs:
       - name: Build and smoke-test the runtime package
         run: |
           API_IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}:sha-$GITHUB_SHA"
-          docker build --secret "id=netrc,src=$HOME/.netrc" --file deploy/Dockerfile --label "org.opencontainers.image.revision=$GITHUB_SHA" --tag "$API_IMAGE" .
+          docker build --file deploy/Dockerfile --label "org.opencontainers.image.revision=$GITHUB_SHA" --tag "$API_IMAGE" .
           ./scripts/ci/smoke.sh "$API_IMAGE"
           docker save "$API_IMAGE" | gzip > "$RUNNER_TEMP/price-api-image.tar.gz"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -57,9 +48,6 @@ jobs:
           path: ${{ runner.temp }}/price-api-image.tar.gz
           if-no-files-found: error
           retention-days: 7
-      - name: Remove dependency credentials
-        if: always()
-        run: rm -f "$HOME/.netrc"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:

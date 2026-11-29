@@ -13,7 +13,6 @@ jobs:
     timeout-minutes: 45
     env:
       GOMAXPROCS: '4'
-      GOPRIVATE: github.com/PapilioVPN/*
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -21,13 +20,6 @@ jobs:
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: go.mod
-      - name: Authenticate the private Bridge dependency
-        env:
-          BRIDGE_READ_TOKEN: ${{ secrets.BRIDGE_READ_TOKEN }}
-        run: |
-          test -n "$BRIDGE_READ_TOKEN"
-          umask 077
-          printf 'machine github.com\nlogin x-access-token\npassword %s\n' "$BRIDGE_READ_TOKEN" > "$HOME/.netrc"
       - name: Record runner and revision
         run: |
           mkdir -p benchmark-results
@@ -53,6 +45,3 @@ jobs:
           path: benchmark-results/
           if-no-files-found: error
           retention-days: 14
-      - name: Remove dependency credentials
-        if: always()
-        run: rm -f "$HOME/.netrc"

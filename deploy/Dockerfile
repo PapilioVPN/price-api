@@ -1,8 +1,7 @@
 FROM golang:1.26.11-bookworm AS builder
 WORKDIR /src
 COPY go.mod go.sum ./
-RUN --mount=type=secret,id=netrc,target=/root/.netrc \
-    GOPRIVATE=github.com/PapilioVPN/* go mod download
+RUN go mod download
 COPY cmd ./cmd
 COPY internal ./internal
 COPY migrations ./migrations

@@ -18,10 +18,10 @@ Final prices can be delivered to other PapilioVPN services over JetStream using
 
 ## Build and seed
 
-Use Go 1.26.11 or later and Git access to the pinned PapilioVPN Go Bridge module.
+Use Go 1.26.11 or later.
 
 ```sh
-GOPRIVATE='github.com/PapilioVPN/*' make check build
+make check build
 ```
 
 Copy `config.example.yml` to `config.yml` and configure your own PostgreSQL with

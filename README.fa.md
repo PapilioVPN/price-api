@@ -20,12 +20,12 @@ PostgreSQL و داده‌های Redis متعلق به همین سرویس‌ان
 
 ## ساخت و دادهٔ اولیه
 
-برای ساخت به Go 1.26.11 یا بالاتر و دسترسی Git به نسخهٔ مشخص Go Bridge نیاز دارید.
+برای ساخت به Go 1.26.11 یا بالاتر نیاز دارید.
 
 </div>
 
 ```sh
-GOPRIVATE='github.com/PapilioVPN/*' make check build
+make check build
 ```
 
 <div dir="rtl">
