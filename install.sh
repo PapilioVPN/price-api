@@ -4,7 +4,10 @@ PROJECT_ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 environment=${1:-test}
 if [[ $environment == --help || $environment == -h ]]; then
     printf 'Usage: ./install.sh test | sandbox IMAGE | production IMAGE\n'
-    exit 0
+    exec "$PROJECT_ROOT/scripts/install/host.sh" --help
+fi
+if [[ $environment == --* ]]; then
+    exec "$PROJECT_ROOT/scripts/install/host.sh" "$@"
 fi
 shift "$(( $# > 0 ? 1 : 0 ))"
 case "$environment" in

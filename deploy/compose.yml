@@ -1,12 +1,12 @@
 name: papiliovpn-price-api
 services:
   postgres:
-    image: timescale/timescaledb@sha256:83952d54cfc74d9aebe4aba6ecf2af829c2bcf1f30058dded4c18ab3720a247a
+    image: "${PRICE_POSTGRES_IMAGE:-timescale/timescaledb@sha256:83952d54cfc74d9aebe4aba6ecf2af829c2bcf1f30058dded4c18ab3720a247a}"
     restart: unless-stopped
     environment:
       POSTGRES_USER: price
       POSTGRES_DB: price
-      POSTGRES_PASSWORD: change-me
+      POSTGRES_PASSWORD: "${PRICE_POSTGRES_PASSWORD:-change-me}"
     volumes: [postgres_data:/var/lib/postgresql]
     healthcheck:
       test: [CMD, pg_isready, -h, 127.0.0.1, -U, price, -d, price]
@@ -14,7 +14,7 @@ services:
       timeout: 3s
       retries: 30
   redis:
-    image: redis:8.10.3-trixie
+    image: "${PRICE_REDIS_IMAGE:-redis:8.10.3-trixie}"
     restart: unless-stopped
     command: [redis-server, --maxmemory-policy, noeviction, --appendonly, "yes"]
     volumes: [redis_data:/data]
@@ -24,8 +24,8 @@ services:
       timeout: 3s
       retries: 30
   migrate:
-    image: ""
-    user: "10001:10001"
+    image: "${PRICE_IMAGE:-}"
+    user: "10001:${PRICE_CONFIG_GID:-10001}"
     init: true
     restart: "no"
     read_only: true
@@ -45,8 +45,8 @@ services:
       postgres: {condition: service_healthy}
   api:
     # Installation selects the immutable image in the native release override.
-    image: ""
-    user: "10001:10001"
+    image: "${PRICE_IMAGE:-}"
+    user: "10001:${PRICE_CONFIG_GID:-10001}"
     init: true
     restart: unless-stopped
     read_only: true

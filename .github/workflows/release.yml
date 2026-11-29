@@ -1,0 +1,56 @@
+name: Publish release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Exact stable version from VERSION, prefixed with v
+        required: true
+        type: string
+      ci_run_id:
+        description: Successful CI run for the current main commit
+        required: true
+        type: string
+permissions: {}
+concurrency:
+  group: price-api-release-${{ inputs.tag }}
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'PapilioVPN/price-api' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_SHA: ${{ github.sha }}
+      CI_RUN_ID: ${{ inputs.ci_run_id }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Publish the exact tested installer and archives
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          version=$(cat VERSION)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$TAG" == "v$version" ]]
+          ./scripts/ci/release.sh
+          out="$RUNNER_TEMP/checked-release"
+          gh run download "$CI_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "checked-release-$RELEASE_SHA" --dir "$out"
+          name="price-api-$version-linux-amd64"
+          (
+            cd "$out"
+            sha256sum -c "$name.tar.gz.sha256" "$name-compose.tar.gz.sha256" "$name-install.sh.sha256"
+            bash -n "$name-install.sh"
+          )
+          # The small bundle must be pullable without a registry login.
+          DOCKER_CONFIG=$(mktemp -d) docker manifest inspect "ghcr.io/${GITHUB_REPOSITORY,,}:sha-$RELEASE_SHA" >/dev/null
+          ./scripts/ci/release.sh
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$RELEASE_SHA" \
+            --title "PapilioVPN Price API $TAG" --generate-notes \
+            "$out/$name.tar.gz" "$out/$name.tar.gz.sha256" \
+            "$out/$name-compose.tar.gz" "$out/$name-compose.tar.gz.sha256" \
+            "$out/$name-install.sh" "$out/$name-install.sh.sha256"

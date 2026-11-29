@@ -16,27 +16,14 @@ Final prices can be delivered to other PapilioVPN services over JetStream using
 [Go Bridge](https://github.com/PapilioVPN/go-bridge). See the
 [versioned price contract](docs/bridge/prices.v1.md).
 
-## Build and seed
+## Quick start
 
-Use Go 1.26.11 or later.
-
-```sh
-make check build
-```
-
-Copy `config.example.yml` to `config.yml` and configure your own PostgreSQL with
-TimescaleDB, Redis and authentication settings. With those services running:
+After the release is published, on a Linux amd64 server run:
 
 ```sh
-./bin/price-api-migrate -config config.yml
-./bin/price-api-seed -config config.yml
-./bin/price-api -config config.yml
+(f=$(mktemp) && trap 'rm -f "$f"' EXIT && curl -fsSL https://github.com/PapilioVPN/price-api/releases/download/v0.1.0/price-api-0.1.0-linux-amd64-install.sh -o "$f" && if [ "$(id -u)" -eq 0 ]; then bash "$f"; else sudo bash "$f"; fi)
 ```
 
-The seed adds the initial assets, symbols, source mappings and pricing settings
-without overwriting existing records. It defines USD and USDT separately and
-does not contain provider credentials. Leave the API stopped while seeding.
-
-For the container runtime package, run `make package`. The packaged installer
-accepts an immutable image reference and binds to `127.0.0.1:8081` by default. No PapilioVPN release image is required to
-build or run from source.
+Use `--yes` for unattended installation. See the [install guide](docs/install.md)
+for offline and manual Compose installation, standalone binaries, seed and
+upgrades. For a source checkout, run `make check build` with Go 1.26.11 or later.

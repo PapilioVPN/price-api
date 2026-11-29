@@ -18,36 +18,20 @@ PostgreSQL و داده‌های Redis متعلق به همین سرویس‌ان
 به سرویس‌های دیگر PapilioVPN برسد. [قرارداد نسخه‌دار قیمت](docs/bridge/prices.v1.md)
 فرمت و واحد مقادیر را مشخص می‌کند.
 
-## ساخت و دادهٔ اولیه
+## نصب سریع
 
-برای ساخت به Go 1.26.11 یا بالاتر نیاز دارید.
-
-</div>
-
-```sh
-make check build
-```
-
-<div dir="rtl">
-
-از `config.example.yml` یک `config.yml` بسازید. PostgreSQL به‌همراه TimescaleDB،
-Redis و احراز هویت را تنظیم کنید. بعد از بالا آمدن سرویس‌های زیرساختی اجرا کنید.
+پس از انتشار نسخه، روی سرور Linux amd64 این دستور را اجرا کنید.
 
 </div>
 
 ```sh
-./bin/price-api-migrate -config config.yml
-./bin/price-api-seed -config config.yml
-./bin/price-api -config config.yml
+(f=$(mktemp) && trap 'rm -f "$f"' EXIT && curl -fsSL https://github.com/PapilioVPN/price-api/releases/download/v0.1.0/price-api-0.1.0-linux-amd64-install.sh -o "$f" && if [ "$(id -u)" -eq 0 ]; then bash "$f"; else sudo bash "$f"; fi)
 ```
 
 <div dir="rtl">
 
-Seeder دارایی‌ها، نمادها، نگاشت منابع و تنظیمات اولیه را بدون بازنویسی رکوردهای قبلی
-می‌سازد. دلار و تتر جدا تعریف شده‌اند و هیچ اطلاعات ورود به منابع در seed نیست.
-هنگام اجرای seeder سرویس API را متوقف نگه دارید.
-
-`make package` بستهٔ اجرای کانتینری را می‌سازد. نصب‌کنندهٔ بسته شناسهٔ ثابت تصویر
-را می‌گیرد و به‌طور پیش‌فرض روی `127.0.0.1:8081` در دسترس است. ساخت و اجرا از سورس به انتشار تصویر PapilioVPN وابسته نیست.
+برای نصب بدون پرسش از `--yes` استفاده کنید. نصب آفلاین، Compose دستی، اجرای
+باینری، seed و ارتقا در [راهنمای نصب](docs/install.md) آمده‌اند. برای ساخت از سورس
+با Go 1.26.11 یا بالاتر دستور `make check build` را اجرا کنید.
 
 </div>
