@@ -1,0 +1,23 @@
+name: Check public installer
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Published stable version without the v prefix
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  install:
+    if: github.repository == 'PapilioVPN/price-api' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download and run the released installer without authentication
+        env:
+          VERSION: ${{ inputs.version }}
+        run: ./scripts/ci/online-smoke.sh "$VERSION"
