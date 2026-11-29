@@ -23,7 +23,7 @@ func TestAssetVisibilityUpgradeKeepsExistingAssetsVisible(t *testing.T) {
 	if _, err := pool.Exec(ctx, `INSERT INTO assets(title,code) VALUES ('Existing','EXISTING')`); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := provider.Up(ctx); err != nil {
+	if _, err := provider.UpTo(ctx, 18); err != nil {
 		t.Fatal(err)
 	}
 	var hidden, active bool
@@ -40,7 +40,7 @@ func TestAssetVisibilityUpgradeKeepsExistingAssetsVisible(t *testing.T) {
 	if err := pool.QueryRow(ctx, "SELECT title FROM assets WHERE code='EXISTING'").Scan(&title); err != nil || title != "Existing" {
 		t.Fatal("down removed asset data", title, err)
 	}
-	if _, err := provider.Up(ctx); err != nil {
+	if _, err := provider.UpTo(ctx, 18); err != nil {
 		t.Fatal(err)
 	}
 	if err := pool.QueryRow(ctx, "SELECT is_hidden FROM assets WHERE code='EXISTING'").Scan(&hidden); err != nil || hidden {
