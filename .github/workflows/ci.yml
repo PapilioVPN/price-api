@@ -47,6 +47,7 @@ jobs:
         run: |
           ./scripts/ci/package-release.sh "$GITHUB_SHA"
           name="price-api-$(cat VERSION)-linux-amd64"
+          ./scripts/ci/compose-smoke.sh "dist/release/$name-compose.tar.gz"
           ./scripts/ci/host-smoke.sh "dist/release/$name-install.sh" "dist/release/$name.tar.gz"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: github.repository == 'PapilioVPN/price-api' && github.event_name != 'pull_request'

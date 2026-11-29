@@ -4,6 +4,7 @@
 Linux amd64 installer, a full archive and a small Compose bundle. Each
 download has a matching `.sha256` file. The full archive includes the checked
 Price API, PostgreSQL with TimescaleDB and Redis images, plus native binaries.
+The smaller Compose bundle contains the Price API image only.
 
 ## Quick install on a server
 
@@ -60,9 +61,13 @@ directory. Copy `compose.env.example` to `.env` and `config.example.yml` to
 use the same password in `postgres.url`. Set `auth.key` and set
 `PRICE_CONFIG_GID` to the group that can read the mounted configuration.
 Keep `.env` and `config.yml` private and the container's config mount readable.
+Load Price API from the bundle and pull just the two database images. No
+GHCR login is needed.
 
 ```bash
-docker compose up --detach --wait
+docker load -i image.tar
+docker compose pull postgres redis
+docker compose up --detach --pull never --wait
 curl -fsS http://127.0.0.1:8081/health
 ```
 

@@ -29,8 +29,9 @@ cp deploy/compose.yml "$bundle/compose.yml"
 cp config.example.yml "$bundle/config.example.yml"
 cp docs/install.md "$bundle/install.md"
 printf 'PRICE_IMAGE=%s\n' "$image" > "$bundle/compose.env.example"
+docker save -o "$bundle/image.tar" "$image"
 tar -czf "$out/$name-compose.tar.gz" -C "$work" price-api/compose.yml \
-    price-api/config.example.yml price-api/compose.env.example price-api/install.md
+    price-api/config.example.yml price-api/compose.env.example price-api/install.md price-api/image.tar
 
 container=$(docker create "$image")
 for binary in price-api price-api-healthcheck price-api-migrate price-api-seed; do

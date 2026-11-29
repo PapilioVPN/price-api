@@ -46,8 +46,6 @@ jobs:
             sha256sum -c "$name.tar.gz.sha256" "$name-compose.tar.gz.sha256" "$name-install.sh.sha256"
             bash -n "$name-install.sh"
           )
-          # The small bundle must be pullable without a registry login.
-          DOCKER_CONFIG=$(mktemp -d) docker manifest inspect "ghcr.io/${GITHUB_REPOSITORY,,}:sha-$RELEASE_SHA" >/dev/null
           ./scripts/ci/release.sh
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$RELEASE_SHA" \
             --title "PapilioVPN Price API $TAG" --generate-notes \
