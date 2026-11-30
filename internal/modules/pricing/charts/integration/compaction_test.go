@@ -16,7 +16,7 @@ import (
 	"go.uber.org/fx"
 
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts"
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/app/commands"
+	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/app/services"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/domain"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/infra/postgres"
 	"github.com/PapilioVPN/price-api/internal/platform/auth"
@@ -124,7 +124,7 @@ func TestNativeChartCompactionManualAndScheduled(t *testing.T) {
 					}
 					complete = info.State == asynq.TaskStateCompleted
 					if complete {
-						var result commands.CompactionResult
+						var result services.CompactionResult
 						if err := json.Unmarshal(info.Result, &result); err != nil || result.AssetHours.Rows != 1 || result.SourceHours.Rows != 1 {
 							t.Fatal("worker result", result, err)
 						}

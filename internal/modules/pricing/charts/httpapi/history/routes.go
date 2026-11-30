@@ -6,12 +6,12 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/app/queries"
+	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/app/services"
 	"github.com/PapilioVPN/price-api/internal/platform/auth"
 	"github.com/PapilioVPN/price-api/internal/shared/httpresponse"
 )
 
-type Handler struct{ Query queries.Reads }
+type Handler struct{ Query services.Reads }
 
 func RegisterRoutes(router chi.Router, h Handler, key []byte, scope string, timeout time.Duration) {
 	route := router.With(httpresponse.Private(timeout), auth.Require(key, scope, auth.Read))

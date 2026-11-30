@@ -19,8 +19,7 @@ import (
 
 	pricedomain "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/domain"
 	pricestore "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/infra/redis"
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/app/commands"
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/app/queries"
+	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/app/services"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/domain"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/httpapi/history"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/infra/postgres"
@@ -104,7 +103,7 @@ func TestArchiveHTTPCombinesAllResolutionsAndLiveCacheThroughCompaction(t *testi
 		cache.HDel(context.Background(), "assets:price", code)
 		cache.HDel(context.Background(), "pricing:calculator:runs", code)
 	})
-	q := queries.Reads{Store: store, Prices: prices, Pending: buffer, BaseInterval: time.Minute, MaxReadCandles: 600000, Periods: map[string]queries.Period{"archive": {Months: 60}, "custom": {Months: 12}}}
+	q := services.Reads{Store: store, Prices: prices, Pending: buffer, BaseInterval: time.Minute, MaxReadCandles: 600000, Periods: map[string]services.Period{"archive": {Months: 60}, "custom": {Months: 12}}}
 	router := chi.NewRouter()
 	history.RegisterRoutes(router, history.Handler{Query: q}, []byte("chart-history-key"), "pricing-test", time.Second)
 	get := func(prefix, shape, kind string) *httptest.ResponseRecorder {
@@ -171,7 +170,7 @@ func TestArchiveHTTPCombinesAllResolutionsAndLiveCacheThroughCompaction(t *testi
 		}
 	}
 	// Compact the same actual SQL data, then prove both HTTP projections agree.
-	compact := commands.Compact{Store: store, BaseInterval: time.Minute, MinuteKeep: 30 * 24 * time.Hour, HourKeep: 365 * 24 * time.Hour, BatchSize: 100}
+	compact := services.Compact{Store: store, BaseInterval: time.Minute, MinuteKeep: 30 * 24 * time.Hour, HourKeep: 365 * 24 * time.Hour, BatchSize: 100}
 	if _, err := compact.Run(ctx, now); err != nil {
 		t.Fatal(err)
 	}

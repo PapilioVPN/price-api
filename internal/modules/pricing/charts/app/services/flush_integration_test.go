@@ -1,6 +1,6 @@
 //go:build integration
 
-package commands_test
+package services_test
 
 import (
 	"context"
@@ -14,7 +14,7 @@ import (
 
 	pricedomain "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/domain"
 	pricestore "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/infra/redis"
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/app/commands"
+	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/app/services"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/domain"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/infra/postgres"
 	chartredis "github.com/PapilioVPN/price-api/internal/modules/pricing/charts/infra/redis"
@@ -79,7 +79,7 @@ func TestChartCaptureSharesPriceTransactionAndFlushesClosedCandles(t *testing.T)
 		t.Fatal("failed attempt or replay created a sample", count)
 	}
 	repository := postgres.Repository{DB: pool}
-	flush := &commands.Flush{Pending: buffer, Candles: repository, Interval: time.Minute, BatchSize: 100}
+	flush := &services.Flush{Pending: buffer, Candles: repository, Interval: time.Minute, BatchSize: 100}
 	result, err := flush.Run(ctx, time.UnixMilli(start+60000))
 	if err != nil || result.Observations != 4 || result.AssetCandles != 1 {
 		t.Fatal(result, err)
@@ -143,7 +143,7 @@ func TestChartCaptureNativeBatchAndBoundedFlush(t *testing.T) {
 			if counter.Single.Load() != 0 || counter.Transactions.Load() != 1 {
 				t.Fatal("batch capture N+1", counter.Single.Load(), counter.Transactions.Load())
 			}
-			flush := &commands.Flush{Pending: buffer, Candles: postgres.Repository{DB: pool}, Interval: time.Minute, BatchSize: 7}
+			flush := &services.Flush{Pending: buffer, Candles: postgres.Repository{DB: pool}, Interval: time.Minute, BatchSize: 7}
 			remaining := size
 			for remaining > 0 {
 				result, err := flush.Run(ctx, time.UnixMilli(1800000060000))
@@ -184,7 +184,7 @@ func TestChartSourceCaptureKeepsPartialPriceAndDistinctSymbols(t *testing.T) {
 	if err := store.SaveMany(ctx, []enginedomain.FetcherObservation{input}); err != nil {
 		t.Fatal(err)
 	}
-	flush := &commands.Flush{Pending: buffer, Candles: postgres.Repository{DB: pool}, Interval: time.Minute, BatchSize: 100}
+	flush := &services.Flush{Pending: buffer, Candles: postgres.Repository{DB: pool}, Interval: time.Minute, BatchSize: 100}
 	result, err := flush.Run(ctx, time.UnixMilli(1800000060000))
 	if err != nil || result.SourceCandles != 2 || result.Observations != 2 {
 		t.Fatal("source identity or replay handling", result, err)

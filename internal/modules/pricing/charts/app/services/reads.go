@@ -1,5 +1,5 @@
-// Package queries owns bounded historical chart reads; it never executes pricing.
-package queries
+// Package services reads chart history and persists captured candles.
+package services
 
 import (
 	"context"

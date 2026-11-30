@@ -1,6 +1,6 @@
 //go:build integration
 
-package commands_test
+package services_test
 
 import (
 	"context"
@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/app/commands"
+	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/app/services"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/domain"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/infra/postgres"
 	"github.com/PapilioVPN/price-api/internal/testutil"
@@ -49,7 +49,7 @@ func TestCompactionPreservesOHLCBoundariesAndCalendarMonths(t *testing.T) {
 	if err := store.SaveSources(ctx, sources); err != nil {
 		t.Fatal(err)
 	}
-	command := commands.Compact{Store: store, BaseInterval: time.Minute, MinuteKeep: 30 * 24 * time.Hour, HourKeep: 365 * 24 * time.Hour, BatchSize: 2}
+	command := services.Compact{Store: store, BaseInterval: time.Minute, MinuteKeep: 30 * 24 * time.Hour, HourKeep: 365 * 24 * time.Hour, BatchSize: 2}
 	for i := 0; i < 10; i++ {
 		result, err := command.Run(ctx, at)
 		if err != nil {
@@ -58,7 +58,7 @@ func TestCompactionPreservesOHLCBoundariesAndCalendarMonths(t *testing.T) {
 		if result.AssetHours.Rows > 2 || result.SourceHours.Rows > 2 || result.AssetMonths.Rows > 2 || result.SourceMonths.Rows > 2 {
 			t.Fatal("unbounded compaction", result)
 		}
-		if result == (commands.CompactionResult{}) {
+		if result == (services.CompactionResult{}) {
 			break
 		}
 		if i == 9 {
@@ -158,7 +158,7 @@ func TestCompactionNativeSetsAndMixedResolutionReads(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			command := commands.Compact{Store: store, BaseInterval: time.Minute, MinuteKeep: 30 * 24 * time.Hour, HourKeep: 365 * 24 * time.Hour, BatchSize: 1000}
+			command := services.Compact{Store: store, BaseInterval: time.Minute, MinuteKeep: 30 * 24 * time.Hour, HourKeep: 365 * 24 * time.Hour, BatchSize: 1000}
 			counter.Count.Store(0)
 			result, err := command.Run(ctx, now)
 			if err != nil || result.AssetHours.Rows != int64(size*2) || result.SourceHours.Rows != int64(size*2) || counter.Count.Load() != 4 {

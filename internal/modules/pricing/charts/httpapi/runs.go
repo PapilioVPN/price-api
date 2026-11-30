@@ -8,7 +8,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/app/commands"
+	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/app/services"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/domain"
 	"github.com/PapilioVPN/price-api/internal/platform/auth"
 	"github.com/PapilioVPN/price-api/internal/settings"
@@ -16,7 +16,7 @@ import (
 )
 
 type Runs struct {
-	Command commands.Requests
+	Command services.Requests
 	Queue   string
 }
 type RunResponse struct {
@@ -52,7 +52,7 @@ func (h Runs) respond(w http.ResponseWriter, r *http.Request, id string, err err
 	httpresponse.Accepted(w, RunResponse{TaskID: id, Queue: h.Queue})
 }
 
-func RegisterRoutes(router chi.Router, command commands.Requests, cfg settings.ChartsConfig, httpCfg settings.HTTPConfig, authCfg settings.AuthConfig) {
+func RegisterRoutes(router chi.Router, command services.Requests, cfg settings.ChartsConfig, httpCfg settings.HTTPConfig, authCfg settings.AuthConfig) {
 	h := Runs{Command: command, Queue: cfg.Queue}
 	router.With(httpresponse.Private(httpCfg.RequestTimeout), auth.Require([]byte(authCfg.Key), authCfg.PricingScope, auth.Create)).Post("/admin/pricing/charts/runs", h.Create)
 	router.With(httpresponse.Private(httpCfg.RequestTimeout), auth.Require([]byte(authCfg.Key), authCfg.PricingScope, auth.Create)).Post("/admin/pricing/charts/compactions", h.Compact)

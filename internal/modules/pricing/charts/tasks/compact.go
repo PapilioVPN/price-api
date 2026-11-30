@@ -7,10 +7,10 @@ import (
 
 	"github.com/hibiken/asynq"
 
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/app/commands"
+	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/app/services"
 )
 
-type CompactHandler struct{ Command commands.Compact }
+type CompactHandler struct{ Command services.Compact }
 
 func (h CompactHandler) ProcessTask(ctx context.Context, task *asynq.Task) error {
 	result, err := h.Command.Run(ctx, time.Now().UTC())

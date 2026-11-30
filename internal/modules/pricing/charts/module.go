@@ -11,8 +11,7 @@ import (
 	"go.uber.org/fx"
 
 	pricestore "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/infra/redis"
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/app/commands"
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/app/queries"
+	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/app/services"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/httpapi"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/httpapi/history"
 	chartqueue "github.com/PapilioVPN/price-api/internal/modules/pricing/charts/infra/asynq"
@@ -35,14 +34,14 @@ func newBuffer(lifecycle fx.Lifecycle, client *redis.Client, cfg settings.Charts
 }
 
 func registerRoutes(router chi.Router, queue *asynq.Client, cfg settings.ChartsConfig, httpCfg settings.HTTPConfig, authCfg settings.AuthConfig) {
-	httpapi.RegisterRoutes(router, commands.Requests{Queue: chartqueue.Client{Queue: queue, Policy: cfg}}, cfg, httpCfg, authCfg)
+	httpapi.RegisterRoutes(router, services.Requests{Queue: chartqueue.Client{Queue: queue, Policy: cfg}}, cfg, httpCfg, authCfg)
 }
-func newFlush(pool *pgxpool.Pool, buffer *chartredis.Buffer, cfg settings.ChartsConfig) *commands.Flush {
-	return &commands.Flush{Pending: buffer, Candles: postgres.Repository{DB: pool}, Interval: cfg.Interval, BatchSize: cfg.BatchSize}
+func newFlush(pool *pgxpool.Pool, buffer *chartredis.Buffer, cfg settings.ChartsConfig) *services.Flush {
+	return &services.Flush{Pending: buffer, Candles: postgres.Repository{DB: pool}, Interval: cfg.Interval, BatchSize: cfg.BatchSize}
 }
 
-func newCompaction(pool *pgxpool.Pool, cfg settings.ChartsConfig) commands.Compact {
-	return commands.Compact{Store: postgres.Repository{DB: pool}, BaseInterval: cfg.Interval,
+func newCompaction(pool *pgxpool.Pool, cfg settings.ChartsConfig) services.Compact {
+	return services.Compact{Store: postgres.Repository{DB: pool}, BaseInterval: cfg.Interval,
 		MinuteKeep: cfg.History.MinuteKeep, HourKeep: cfg.History.HourKeep, BatchSize: cfg.BatchSize}
 }
 
@@ -50,8 +49,8 @@ type registration struct {
 	fx.In
 	Jobs      *redis.Client `name:"jobs"`
 	Mux       *asynq.ServeMux
-	Command   *commands.Flush
-	Compact   commands.Compact
+	Command   *services.Flush
+	Compact   services.Compact
 	Config    settings.ChartsConfig
 	Lifecycle fx.Lifecycle
 }
@@ -81,11 +80,11 @@ func register(p registration) {
 }
 
 func registerHistoryRoutes(router chi.Router, pool *pgxpool.Pool, cache *redis.Client, buffer *chartredis.Buffer, cfg settings.ChartsConfig, httpCfg settings.HTTPConfig, authCfg settings.AuthConfig) {
-	periods := make(map[string]queries.Period, len(cfg.Periods))
+	periods := make(map[string]services.Period, len(cfg.Periods))
 	for name, period := range cfg.Periods {
-		periods[name] = queries.Period{Span: period.Span, Interval: period.Interval, Months: period.Months}
+		periods[name] = services.Period{Span: period.Span, Interval: period.Interval, Months: period.Months}
 	}
-	query := queries.Reads{Periods: periods, Store: postgres.Repository{DB: pool}, Prices: pricestore.Repository{Client: cache}, Pending: buffer, BaseInterval: cfg.Interval, MaxReadCandles: cfg.MaxReadCandles}
+	query := services.Reads{Periods: periods, Store: postgres.Repository{DB: pool}, Prices: pricestore.Repository{Client: cache}, Pending: buffer, BaseInterval: cfg.Interval, MaxReadCandles: cfg.MaxReadCandles}
 	history.RegisterRoutes(router, history.Handler{Query: query}, []byte(authCfg.Key), authCfg.PricingScope, httpCfg.RequestTimeout)
 	history.RegisterPublicRoutes(router, history.Public{Query: query}, httpCfg.RequestTimeout)
 }

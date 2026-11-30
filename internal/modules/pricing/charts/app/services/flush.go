@@ -1,5 +1,4 @@
-// Package commands owns candle persistence after temporary observation capture.
-package commands
+package services
 
 import (
 	"context"
@@ -11,7 +10,7 @@ import (
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/domain"
 )
 
-type Pending interface {
+type PendingFlush interface {
 	GetPending(context.Context, int64, int64) ([]domain.Observation, error)
 	Remove(context.Context, []domain.Observation) error
 }
@@ -28,7 +27,7 @@ type Candles interface {
 // native sets, then acknowledges only those observations. Failed writes retain
 // the complete pending set for a later native task attempt.
 type Flush struct {
-	Pending   Pending
+	Pending   PendingFlush
 	Candles   Candles
 	Interval  time.Duration
 	BatchSize int64

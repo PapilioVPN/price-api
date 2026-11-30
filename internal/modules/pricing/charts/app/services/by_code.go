@@ -1,4 +1,4 @@
-package queries
+package services
 
 import (
 	"context"

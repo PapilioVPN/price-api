@@ -17,8 +17,7 @@ import (
 	pricedomain "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/domain"
 	pricestore "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/infra/redis"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/app/calculation"
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/app/commands"
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/app/queries"
+	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/app/services"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/domain"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/httpapi/history"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/infra/postgres"
@@ -33,7 +32,7 @@ import (
 // Commit and acknowledge after the real Redis snapshot but before the SQL read.
 type flushDuringRead struct {
 	*chartredis.Buffer
-	flush *commands.Flush
+	flush *services.Flush
 	at    time.Time
 }
 
@@ -98,8 +97,8 @@ INSERT INTO symbols(id,asset_id,title,code,currency) VALUES(1,1,'Gold','gold','u
 	if err := store.SaveSource(ctx, domain.SourceCandle{ProviderID: 1, SymbolID: 1, Candle: first}); err != nil {
 		t.Fatal(err)
 	}
-	q := queries.Reads{Store: store, Prices: prices, Pending: buffer, BaseInterval: time.Minute, MaxReadCandles: 600000,
-		Periods: map[string]queries.Period{"daily": {Span: time.Hour, Interval: 5 * time.Minute}, "yearly": {Span: 365 * 24 * time.Hour, Interval: 24 * time.Hour}}}
+	q := services.Reads{Store: store, Prices: prices, Pending: buffer, BaseInterval: time.Minute, MaxReadCandles: 600000,
+		Periods: map[string]services.Period{"daily": {Span: time.Hour, Interval: 5 * time.Minute}, "yearly": {Span: 365 * 24 * time.Hour, Interval: 24 * time.Hour}}}
 	now := time.UnixMilli(start + 210000)
 	for _, read := range []func() (domain.Chart, error){
 		func() (domain.Chart, error) { return q.Asset(ctx, 1, "daily", now) },
@@ -125,7 +124,7 @@ INSERT INTO symbols(id,asset_id,title,code,currency) VALUES(1,1,'Gold','gold','u
 	if err != nil {
 		t.Fatal(err)
 	}
-	flush := &commands.Flush{Pending: buffer, Candles: store, Interval: time.Minute, BatchSize: 100}
+	flush := &services.Flush{Pending: buffer, Candles: store, Interval: time.Minute, BatchSize: 100}
 	handoff := q
 	handoff.Pending = flushDuringRead{Buffer: buffer, flush: flush, at: time.UnixMilli(start + 300000)}
 	during, err := handoff.Asset(ctx, 1, "daily", now)

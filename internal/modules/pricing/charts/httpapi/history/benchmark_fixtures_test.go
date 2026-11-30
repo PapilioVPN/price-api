@@ -24,7 +24,7 @@ import (
 
 	pricedomain "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/domain"
 	pricestore "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/infra/redis"
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/app/queries"
+	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/app/services"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/domain"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/httpapi/history"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/infra/postgres"
@@ -95,12 +95,12 @@ func newChartBenchmark(b *testing.B) *chartBenchmarkFixture {
 	b.Cleanup(pool.Close)
 	fixture := &chartBenchmarkFixture{pool: pool, cache: cache, sql: sqlCounter, redis: redisCounter, cfg: cfg, prefix: "chart-bench-" + uuid.NewString()}
 	fixture.store = &chartBenchmarkStore{Repository: postgres.Repository{DB: pool}}
-	periods := make(map[string]queries.Period, len(cfg.Charts.Periods))
+	periods := make(map[string]services.Period, len(cfg.Charts.Periods))
 	for name, period := range cfg.Charts.Periods {
-		periods[name] = queries.Period{Span: period.Span, Interval: period.Interval, Months: period.Months}
+		periods[name] = services.Period{Span: period.Span, Interval: period.Interval, Months: period.Months}
 	}
 	router := chi.NewRouter()
-	history.RegisterRoutes(router, history.Handler{Query: queries.Reads{Store: fixture.store, Prices: pricestore.Repository{Client: cache}, Pending: &chartredis.Buffer{Client: cache, Key: fixture.prefix + "-pending", ScanCount: cfg.Charts.BatchSize}, BaseInterval: cfg.Charts.Interval, MaxReadCandles: cfg.Charts.MaxReadCandles, Periods: periods}}, []byte(cfg.Auth.Key), cfg.Auth.PricingScope, cfg.HTTP.RequestTimeout)
+	history.RegisterRoutes(router, history.Handler{Query: services.Reads{Store: fixture.store, Prices: pricestore.Repository{Client: cache}, Pending: &chartredis.Buffer{Client: cache, Key: fixture.prefix + "-pending", ScanCount: cfg.Charts.BatchSize}, BaseInterval: cfg.Charts.Interval, MaxReadCandles: cfg.Charts.MaxReadCandles, Periods: periods}}, []byte(cfg.Auth.Key), cfg.Auth.PricingScope, cfg.HTTP.RequestTimeout)
 	server := httptest.NewServer(router)
 	b.Cleanup(server.Close)
 	fixture.url = server.URL

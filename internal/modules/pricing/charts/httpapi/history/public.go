@@ -6,13 +6,13 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/app/queries"
+	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/app/services"
 	"github.com/PapilioVPN/price-api/internal/shared/httprequest"
 	"github.com/PapilioVPN/price-api/internal/shared/httpresponse"
 )
 
 // Public exposes only final asset series, resolved by their exact catalog code.
-type Public struct{ Query queries.Reads }
+type Public struct{ Query services.Reads }
 
 func (h Public) Candles(w http.ResponseWriter, r *http.Request) {
 	code, ok := httprequest.Code(w, r, "code")

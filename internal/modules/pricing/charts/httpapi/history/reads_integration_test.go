@@ -16,7 +16,7 @@ import (
 
 	pricedomain "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/domain"
 	pricestore "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/infra/redis"
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/app/queries"
+	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/app/services"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/domain"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/httpapi/history"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/infra/postgres"
@@ -67,7 +67,7 @@ INSERT INTO symbols(id,asset_id,title,code,currency) VALUES(1,1,'Ounce','ounce',
 		}
 	}
 	router := chi.NewRouter()
-	query := queries.Reads{Store: store, Prices: prices, Pending: &chartredis.Buffer{Client: cache, Key: "chart-read-" + code, ScanCount: 1000}, BaseInterval: time.Minute, MaxReadCandles: 600000, Periods: map[string]queries.Period{
+	query := services.Reads{Store: store, Prices: prices, Pending: &chartredis.Buffer{Client: cache, Key: "chart-read-" + code, ScanCount: 1000}, BaseInterval: time.Minute, MaxReadCandles: 600000, Periods: map[string]services.Period{
 		"daily":       {Span: 24 * time.Hour, Interval: 5 * time.Minute},
 		"weekly":      {Span: 7 * 24 * time.Hour, Interval: 30 * time.Minute},
 		"monthly":     {Span: 30 * 24 * time.Hour, Interval: 2 * time.Hour},

@@ -16,7 +16,7 @@ import (
 
 	pricedomain "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/domain"
 	pricestore "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/infra/redis"
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/app/queries"
+	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/app/services"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/domain"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/httpapi/history"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/charts/infra/postgres"
@@ -63,7 +63,7 @@ func TestPublicAssetHistoryAndCurrentCandleByCode(t *testing.T) {
 	if _, err := cache.TxPipelined(ctx, func(pipe redis.Pipeliner) error { buffer.Queue(ctx, pipe, prepared); return nil }); err != nil {
 		t.Fatal(err)
 	}
-	query := queries.Reads{Store: store, Prices: prices, Pending: buffer, BaseInterval: time.Minute, MaxReadCandles: 600000, Periods: map[string]queries.Period{
+	query := services.Reads{Store: store, Prices: prices, Pending: buffer, BaseInterval: time.Minute, MaxReadCandles: 600000, Periods: map[string]services.Period{
 		"daily": {Span: 24 * time.Hour, Interval: 24 * time.Hour}, "archive": {Months: 12},
 	}}
 	router := chi.NewRouter()
