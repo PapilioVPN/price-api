@@ -3,13 +3,13 @@ package runs
 import (
 	"net/http"
 
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/bubbles/app/commands"
+	"github.com/PapilioVPN/price-api/internal/modules/pricing/bubbles/app/services"
 	apiresponse "github.com/PapilioVPN/price-api/internal/modules/pricing/bubbles/httpapi/response"
 	"github.com/PapilioVPN/price-api/internal/shared/httprequest"
 )
 
 type Collection struct {
-	Service      commands.CollectionRuns
+	Service      services.CollectionRuns
 	MaxBodyBytes int64
 }
 

@@ -3,11 +3,11 @@ package runs
 import (
 	"net/http"
 
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/bubbles/app/commands"
+	"github.com/PapilioVPN/price-api/internal/modules/pricing/bubbles/app/services"
 	apiresponse "github.com/PapilioVPN/price-api/internal/modules/pricing/bubbles/httpapi/response"
 )
 
-type Single struct{ Service commands.SingleRuns }
+type Single struct{ Service services.SingleRuns }
 
 func (h Single) Create(w http.ResponseWriter, r *http.Request) {
 	code, ok := readCode(w, r)

@@ -12,7 +12,6 @@ import (
 	bubblestore "github.com/PapilioVPN/price-api/internal/modules/catalog/bubbles/infra/postgres"
 	symbolstore "github.com/PapilioVPN/price-api/internal/modules/catalog/symbols/infra/postgres"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/bubbles/app/calculation"
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/bubbles/app/commands"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/bubbles/app/pipelines"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/bubbles/app/services"
 	bubbleprices "github.com/PapilioVPN/price-api/internal/modules/pricing/bubbles/httpapi/prices"
@@ -65,11 +64,11 @@ func newCollectionPipeline(configurations postgres.Configurations, quotes engine
 func newQueue(client *asynq.Client, cfg settings.BubblesConfig) bubblequeue.Client {
 	return bubblequeue.Client{Queue: client, QueueName: cfg.Queue, Timeout: cfg.Timeout, Retention: cfg.Retention, MaxRetry: cfg.MaxRetry}
 }
-func newSingleRuns(queue bubblequeue.Client) commands.SingleRuns {
-	return commands.SingleRuns{Queue: queue}
+func newSingleRuns(queue bubblequeue.Client) services.SingleRuns {
+	return services.SingleRuns{Queue: queue}
 }
-func newCollectionRuns(queue bubblequeue.Client, cfg settings.HTTPConfig) commands.CollectionRuns {
-	return commands.CollectionRuns{Queue: queue, MaxBatchSize: cfg.MaxBatchSize}
+func newCollectionRuns(queue bubblequeue.Client, cfg settings.HTTPConfig) services.CollectionRuns {
+	return services.CollectionRuns{Queue: queue, MaxBatchSize: cfg.MaxBatchSize}
 }
 func registerTasks(mux *asynq.ServeMux, single pipelines.Single, collection pipelines.Collection, cfg settings.HTTPConfig, queue bubblequeue.Client) {
 	mux.Handle(bubblequeue.TypeSingle, tasks.SingleHandler{Pipeline: single})
@@ -80,7 +79,7 @@ func registerTasks(mux *asynq.ServeMux, single pipelines.Single, collection pipe
 	mux.Handle(bubblequeue.TypeAutomaticSingle, tasks.AutomaticSingleHandler{Pipeline: single})
 	mux.Handle(bubblequeue.TypeAutomaticCollection, tasks.AutomaticCollectionHandler{Pipeline: collection})
 }
-func registerRunRoutes(router chi.Router, single commands.SingleRuns, collection commands.CollectionRuns, httpCfg settings.HTTPConfig, authCfg settings.AuthConfig) {
+func registerRunRoutes(router chi.Router, single services.SingleRuns, collection services.CollectionRuns, httpCfg settings.HTTPConfig, authCfg settings.AuthConfig) {
 	bubbleruns.RegisterRoutes(router, bubbleruns.Single{Service: single}, bubbleruns.Collection{Service: collection, MaxBodyBytes: httpCfg.MaxBodyBytes},
 		[]byte(authCfg.Key), authCfg.PricingScope, httpCfg.RequestTimeout)
 }

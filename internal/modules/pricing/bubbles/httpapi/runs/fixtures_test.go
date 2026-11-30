@@ -16,7 +16,7 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/hibiken/asynq"
 
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/bubbles/app/commands"
+	"github.com/PapilioVPN/price-api/internal/modules/pricing/bubbles/app/services"
 	bubbleruns "github.com/PapilioVPN/price-api/internal/modules/pricing/bubbles/httpapi/runs"
 	bubblequeue "github.com/PapilioVPN/price-api/internal/modules/pricing/bubbles/infra/asynq"
 	"github.com/PapilioVPN/price-api/internal/settings"
@@ -46,8 +46,8 @@ func newRequestFixture(t *testing.T) *runFixture {
 	f := &runFixture{ctx: t.Context(), router: chi.NewRouter(), queue: queue, inspector: inspector,
 		config: settings.BubblesConfig{Queue: policy.Queue, Timeout: policy.Timeout, Retention: policy.Retention}, codes: []string{"GOLD"}}
 	producer := bubblequeue.Client{Queue: queue, QueueName: policy.Queue, Timeout: policy.Timeout, Retention: policy.Retention}
-	bubbleruns.RegisterRoutes(f.router, bubbleruns.Single{Service: commands.SingleRuns{Queue: producer}},
-		bubbleruns.Collection{Service: commands.CollectionRuns{Queue: producer, MaxBatchSize: 100}, MaxBodyBytes: 8192}, []byte(signingKey), scope, time.Second)
+	bubbleruns.RegisterRoutes(f.router, bubbleruns.Single{Service: services.SingleRuns{Queue: producer}},
+		bubbleruns.Collection{Service: services.CollectionRuns{Queue: producer, MaxBatchSize: 100}, MaxBodyBytes: 8192}, []byte(signingKey), scope, time.Second)
 	return f
 }
 
