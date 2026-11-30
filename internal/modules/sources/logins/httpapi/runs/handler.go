@@ -5,13 +5,13 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/PapilioVPN/price-api/internal/modules/sources/logins/app/commands"
+	"github.com/PapilioVPN/price-api/internal/modules/sources/logins/app/services"
 	apiresponse "github.com/PapilioVPN/price-api/internal/modules/sources/logins/httpapi/response"
 	"github.com/PapilioVPN/price-api/internal/shared/httprequest"
 	"github.com/PapilioVPN/price-api/internal/shared/httpresponse"
 )
 
-type Handler struct{ Service commands.Runs }
+type Handler struct{ Service services.Runs }
 
 // Create accepts asynchronous work; no remote HTTP is performed in this request.
 func (h Handler) Create(w http.ResponseWriter, r *http.Request) {

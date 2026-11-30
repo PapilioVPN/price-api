@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	"github.com/PapilioVPN/price-api/internal/modules/sources/logins/app/execution"
+	"github.com/PapilioVPN/price-api/internal/modules/sources/logins/app/services"
 	"github.com/PapilioVPN/price-api/internal/modules/sources/logins/domain"
 )
 
@@ -13,7 +13,7 @@ type CollectionQueue interface {
 }
 
 type Collection struct {
-	Matcher *execution.AutoLoginMatcher
+	Matcher *services.AutoLoginMatcher
 	Queue   CollectionQueue
 }
 

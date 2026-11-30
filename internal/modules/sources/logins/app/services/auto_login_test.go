@@ -1,4 +1,4 @@
-package execution_test
+package services_test
 
 import (
 	"encoding/json"
@@ -6,12 +6,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/PapilioVPN/price-api/internal/modules/sources/logins/app/execution"
+	"github.com/PapilioVPN/price-api/internal/modules/sources/logins/app/services"
 	"github.com/PapilioVPN/price-api/internal/modules/sources/logins/domain"
 )
 
 func TestAutomaticLoginUsesConfiguredPredicatesAndRevision(t *testing.T) {
-	matcher := &execution.AutoLoginMatcher{}
+	matcher := &services.AutoLoginMatcher{}
 	revision := time.Now()
 	input := domain.RecoveryObservation{ProviderID: 1, UpdatedAt: &revision,
 		Rule:     &domain.AutoLogin{Enabled: true, Triggers: []domain.ResponseCondition{{StatusCodes: []int{401}}}},
@@ -69,7 +69,7 @@ func TestAutomaticLoginResponseLocationsAndAlternativeTriggers(t *testing.T) {
 	} {
 		input := domain.RecoveryObservation{ProviderID: 1, Response: test.response, Rule: &domain.AutoLogin{Enabled: true,
 			Triggers: []domain.ResponseCondition{{Checks: []domain.Check{{Selector: domain.Selector{Source: test.source, Path: test.path}, Operator: domain.CompareEqual, Value: json.RawMessage(`"expired"`)}}}}}}
-		if matched, err := (&execution.AutoLoginMatcher{}).Match(input); err != nil || !matched {
+		if matched, err := (&services.AutoLoginMatcher{}).Match(input); err != nil || !matched {
 			t.Fatal("response rule did not match", err)
 		}
 	}
@@ -77,7 +77,7 @@ func TestAutomaticLoginResponseLocationsAndAlternativeTriggers(t *testing.T) {
 		Rule: &domain.AutoLogin{Enabled: true, Triggers: []domain.ResponseCondition{
 			{Checks: []domain.Check{{Selector: domain.Selector{Source: domain.ValueJSONPath, Path: "$.error"}, Operator: domain.ComparePresent}}}, {StatusCodes: []int{401}},
 		}}}
-	if matched, err := (&execution.AutoLoginMatcher{}).Match(input); err != nil || !matched {
+	if matched, err := (&services.AutoLoginMatcher{}).Match(input); err != nil || !matched {
 		t.Fatal("matching alternative was lost to unrelated parser failure", err)
 	}
 }

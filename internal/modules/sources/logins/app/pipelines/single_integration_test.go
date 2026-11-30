@@ -16,7 +16,6 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/PapilioVPN/price-api/internal/modules/sources/logins/app/execution"
 	"github.com/PapilioVPN/price-api/internal/modules/sources/logins/app/pipelines"
 	"github.com/PapilioVPN/price-api/internal/modules/sources/logins/app/services"
 	"github.com/PapilioVPN/price-api/internal/modules/sources/logins/domain"
@@ -97,7 +96,7 @@ func pipeline(t *testing.T, pool *pgxpool.Pool, client *http.Client) (pipelines.
 	ownedClient.Transport = transport
 	credentials := &observedCredentials{Repository: providerpg.Repository{DB: pool}, t: t, pool: pool, transport: transport}
 	return pipelines.Single{Configurations: services.Single{Repository: loginpg.Repository{DB: pool}},
-		Login:       &execution.Executor{Gateway: httpgateway.Client{HTTP: &ownedClient, MaxResponseBytes: 4096}},
+		Login:       &services.Executor{Gateway: httpgateway.Client{HTTP: &ownedClient, MaxResponseBytes: 4096}},
 		Credentials: providerservices.Credentials{Repository: credentials}}, credentials
 }
 

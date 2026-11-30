@@ -5,7 +5,6 @@ import (
 	"context"
 	"errors"
 
-	"github.com/PapilioVPN/price-api/internal/modules/sources/logins/app/execution"
 	"github.com/PapilioVPN/price-api/internal/modules/sources/logins/app/services"
 	"github.com/PapilioVPN/price-api/internal/modules/sources/logins/domain"
 	providerservices "github.com/PapilioVPN/price-api/internal/modules/sources/providers/app/services"
@@ -16,7 +15,7 @@ import (
 // Use repositories backed by a pool, never a transaction retained across HTTP requests.
 type Single struct {
 	Configurations services.Single
-	Login          *execution.Executor
+	Login          *services.Executor
 	Credentials    providerservices.Credentials
 }
 

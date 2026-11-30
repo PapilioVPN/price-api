@@ -1,5 +1,5 @@
-// Package execution prepares and executes declarative login steps without storage ownership.
-package execution
+// Package services prepares and executes declarative login steps without storage ownership.
+package services
 
 import (
 	"context"

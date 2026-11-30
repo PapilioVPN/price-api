@@ -9,8 +9,6 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"go.uber.org/fx"
 
-	"github.com/PapilioVPN/price-api/internal/modules/sources/logins/app/commands"
-	"github.com/PapilioVPN/price-api/internal/modules/sources/logins/app/execution"
 	"github.com/PapilioVPN/price-api/internal/modules/sources/logins/app/pipelines"
 	"github.com/PapilioVPN/price-api/internal/modules/sources/logins/app/recovery"
 	"github.com/PapilioVPN/price-api/internal/modules/sources/logins/app/services"
@@ -46,11 +44,11 @@ func newCollection(repository postgres.Repository) services.Collection {
 	return services.Collection{Repository: repository}
 }
 
-func newExecutor(client *http.Client, cfg settings.LoginConfig) *execution.Executor {
-	return &execution.Executor{Gateway: httpgateway.Client{HTTP: client, MaxResponseBytes: cfg.MaxResponseBytes}}
+func newExecutor(client *http.Client, cfg settings.LoginConfig) *services.Executor {
+	return &services.Executor{Gateway: httpgateway.Client{HTTP: client, MaxResponseBytes: cfg.MaxResponseBytes}}
 }
 
-func newPipeline(configuration services.Single, executor *execution.Executor, credentials providerservices.Credentials) pipelines.Single {
+func newPipeline(configuration services.Single, executor *services.Executor, credentials providerservices.Credentials) pipelines.Single {
 	return pipelines.Single{Configurations: configuration, Login: executor, Credentials: credentials}
 }
 
@@ -58,15 +56,15 @@ func newQueue(queue *asynq.Client, cfg settings.LoginConfig) loginqueue.Client {
 	return loginqueue.Client{Queue: queue, QueueName: cfg.Queue, Timeout: cfg.Timeout, Retention: cfg.Retention, MaxRetry: cfg.MaxRetry}
 }
 
-func newRuns(configuration services.Single, queue loginqueue.Client) commands.Runs {
-	return commands.Runs{Configurations: configuration, Queue: queue}
+func newRuns(configuration services.Single, queue loginqueue.Client) services.Runs {
+	return services.Runs{Configurations: configuration, Queue: queue}
 }
 
-func newMatcher() *execution.AutoLoginMatcher { return &execution.AutoLoginMatcher{} }
-func newRecoverySingle(matcher *execution.AutoLoginMatcher, queue loginqueue.Client) recovery.Single {
+func newMatcher() *services.AutoLoginMatcher { return &services.AutoLoginMatcher{} }
+func newRecoverySingle(matcher *services.AutoLoginMatcher, queue loginqueue.Client) recovery.Single {
 	return recovery.Single{Matcher: matcher, Queue: queue}
 }
-func newRecoveryCollection(matcher *execution.AutoLoginMatcher, queue loginqueue.Client) recovery.Collection {
+func newRecoveryCollection(matcher *services.AutoLoginMatcher, queue loginqueue.Client) recovery.Collection {
 	return recovery.Collection{Matcher: matcher, Queue: queue}
 }
 
@@ -75,7 +73,7 @@ func registerTasks(mux *asynq.ServeMux, pipeline pipelines.Single, queue loginqu
 	mux.Handle(loginqueue.TypeAutomatic, tasks.AutomaticHandler{Pipeline: pipeline, Events: queue})
 }
 
-func registerRunRoutes(router chi.Router, runs commands.Runs, httpCfg settings.HTTPConfig, authCfg settings.AuthConfig) {
+func registerRunRoutes(router chi.Router, runs services.Runs, httpCfg settings.HTTPConfig, authCfg settings.AuthConfig) {
 	loginruns.RegisterRoutes(router, loginruns.Handler{Service: runs}, []byte(authCfg.Key), authCfg.PricingScope, httpCfg.RequestTimeout)
 }
 

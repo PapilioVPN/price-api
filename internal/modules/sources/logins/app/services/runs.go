@@ -1,9 +1,8 @@
-package commands
+package services
 
 import (
 	"context"
 
-	"github.com/PapilioVPN/price-api/internal/modules/sources/logins/app/services"
 	"github.com/PapilioVPN/price-api/internal/modules/sources/logins/domain"
 )
 
@@ -13,7 +12,7 @@ type RunQueue interface {
 
 // Runs validates manual requests before publishing; workers read configuration again at execution.
 type Runs struct {
-	Configurations services.Single
+	Configurations Single
 	Queue          RunQueue
 }
 

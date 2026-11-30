@@ -5,7 +5,7 @@ package recovery
 import (
 	"context"
 
-	"github.com/PapilioVPN/price-api/internal/modules/sources/logins/app/execution"
+	"github.com/PapilioVPN/price-api/internal/modules/sources/logins/app/services"
 	"github.com/PapilioVPN/price-api/internal/modules/sources/logins/domain"
 )
 
@@ -14,7 +14,7 @@ type SingleQueue interface {
 }
 
 type Single struct {
-	Matcher *execution.AutoLoginMatcher
+	Matcher *services.AutoLoginMatcher
 	Queue   SingleQueue
 }
 
