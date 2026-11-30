@@ -4,8 +4,8 @@ import (
 	"context"
 	"strings"
 
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/engine/app/execution"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/engine/app/extraction"
+	"github.com/PapilioVPN/price-api/internal/modules/pricing/engine/app/services"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/engine/domain"
 )
 
@@ -21,7 +21,7 @@ type SingleStore interface {
 // reads must use a pool, not a caller transaction retained across HTTP requests.
 type Single struct {
 	Configurations SingleConfigurations
-	HTTP           *execution.Executor
+	HTTP           *services.Executor
 	Extraction     *extraction.Processor
 	Store          SingleStore
 }

@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/engine/app/execution"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/engine/app/extraction"
+	"github.com/PapilioVPN/price-api/internal/modules/pricing/engine/app/services"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/engine/domain"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/engine/infra/httpgateway"
 	enginestore "github.com/PapilioVPN/price-api/internal/modules/pricing/engine/infra/postgres"
@@ -77,7 +77,7 @@ func TestConfigurationHTTPAndExtractionShareOneResponse(t *testing.T) {
 	client := *server.Client()
 	observer := &bodyObserver{RoundTripper: client.Transport}
 	client.Transport = observer
-	executor := execution.Executor{Gateway: httpgateway.Client{HTTP: &client, MaxResponseBytes: 4096}}
+	executor := services.Executor{Gateway: httpgateway.Client{HTTP: &client, MaxResponseBytes: 4096}}
 	fetched, err := executor.Execute(ctx, "read-fetch-extract", inputs[0])
 	if err != nil || observer.closed.Load() != 1 || pool.Stat().AcquiredConns() != 0 {
 		t.Fatalf("HTTP phase: closed=%d error=%v", observer.closed.Load(), err)

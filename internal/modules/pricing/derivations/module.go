@@ -10,10 +10,9 @@ import (
 	"go.uber.org/fx"
 
 	assetstore "github.com/PapilioVPN/price-api/internal/modules/catalog/assets/infra/postgres"
-	calculatorcommands "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/app/commands"
+	calculatorservices "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/app/services"
 	calculatorqueue "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/infra/asynq"
 	pricestore "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/infra/redis"
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/derivations/app/commands"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/derivations/app/pipelines"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/derivations/app/services"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/derivations/httpapi"
@@ -73,19 +72,19 @@ func newQueue(client *asynq.Client, cfg settings.CalculatorConfig) derivationque
 func newPriceEvents(client *asynq.Client, cfg settings.CalculatorConfig) calculatorqueue.Client {
 	return calculatorqueue.Client{Queue: client, QueueName: cfg.Queue, Timeout: cfg.Timeout, Retention: cfg.Retention, MaxRetry: cfg.MaxRetry}
 }
-func newSingleRuns(queue derivationqueue.Client) commands.SingleRuns {
-	return commands.SingleRuns{Queue: queue}
+func newSingleRuns(queue derivationqueue.Client) services.SingleRuns {
+	return services.SingleRuns{Queue: queue}
 }
-func newCollectionRuns(queue derivationqueue.Client, cfg settings.HTTPConfig) commands.CollectionRuns {
-	return commands.CollectionRuns{Queue: queue, MaxBatchSize: cfg.MaxBatchSize}
+func newCollectionRuns(queue derivationqueue.Client, cfg settings.HTTPConfig) services.CollectionRuns {
+	return services.CollectionRuns{Queue: queue, MaxBatchSize: cfg.MaxBatchSize}
 }
-func registerTasks(mux *asynq.ServeMux, single pipelines.Single, collection pipelines.Collection, events calculatorqueue.Client, publisher calculatorcommands.PricePublisher, cfg settings.HTTPConfig) {
+func registerTasks(mux *asynq.ServeMux, single pipelines.Single, collection pipelines.Collection, events calculatorqueue.Client, publisher calculatorservices.PricePublisher, cfg settings.HTTPConfig) {
 	mux.Handle(derivationqueue.TypeSingle, tasks.SingleHandler{Pipeline: single, Events: events, Publisher: publisher})
 	mux.Handle(derivationqueue.TypeCollection, tasks.CollectionHandler{Pipeline: collection, Events: events, Publisher: publisher, MaxBatchSize: cfg.MaxBatchSize})
 	mux.Handle(derivationqueue.TypeActive, tasks.ActiveHandler{Pipeline: collection, Events: events, Publisher: publisher})
 	mux.Handle(calculatorqueue.TypeDerivationSourceSaved, tasks.SourcePriceSavedHandler{Pipeline: collection, Events: events, Publisher: publisher})
 	mux.Handle(calculatorqueue.TypeDerivationSourcesSaved, tasks.SourcePricesSavedHandler{Pipeline: collection, Events: events, Publisher: publisher})
 }
-func registerRunRoutes(router chi.Router, single commands.SingleRuns, collection commands.CollectionRuns, httpCfg settings.HTTPConfig, authCfg settings.AuthConfig) {
+func registerRunRoutes(router chi.Router, single services.SingleRuns, collection services.CollectionRuns, httpCfg settings.HTTPConfig, authCfg settings.AuthConfig) {
 	derivationruns.RegisterRoutes(router, derivationruns.Single{Service: single}, derivationruns.Collection{Service: collection, MaxBodyBytes: httpCfg.MaxBodyBytes}, []byte(authCfg.Key), authCfg.PricingScope, httpCfg.RequestTimeout)
 }

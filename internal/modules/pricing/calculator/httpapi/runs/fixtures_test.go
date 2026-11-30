@@ -15,7 +15,7 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/hibiken/asynq"
 
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/app/commands"
+	"github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/app/services"
 	calculatorruns "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/httpapi/runs"
 	calculatorqueue "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/infra/asynq"
 	"github.com/PapilioVPN/price-api/internal/settings"
@@ -49,8 +49,8 @@ func newRequestFixture(t *testing.T) *requestFixture {
 	f := &requestFixture{ctx: t.Context(), router: chi.NewRouter(), queue: queue, inspector: inspector,
 		config: settings.CalculatorConfig{Queue: policy.Queue, Timeout: policy.Timeout, Retention: policy.Retention}, ids: []int64{1}}
 	producer := calculatorqueue.Client{Queue: queue, QueueName: policy.Queue, Timeout: policy.Timeout, Retention: policy.Retention}
-	calculatorruns.RegisterRoutes(f.router, calculatorruns.Single{Service: commands.SingleRuns{Queue: producer}},
-		calculatorruns.Collection{Service: commands.CollectionRuns{Queue: producer, MaxBatchSize: 100}, MaxBodyBytes: 4096}, []byte(signingKey), pricingScope, time.Second)
+	calculatorruns.RegisterRoutes(f.router, calculatorruns.Single{Service: services.SingleRuns{Queue: producer}},
+		calculatorruns.Collection{Service: services.CollectionRuns{Queue: producer, MaxBatchSize: 100}, MaxBodyBytes: 4096}, []byte(signingKey), pricingScope, time.Second)
 	return f
 }
 

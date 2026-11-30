@@ -5,12 +5,12 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/engine/app/commands"
+	"github.com/PapilioVPN/price-api/internal/modules/pricing/engine/app/services"
 	apiresponse "github.com/PapilioVPN/price-api/internal/modules/pricing/engine/httpapi/response"
 	"github.com/PapilioVPN/price-api/internal/shared/httprequest"
 )
 
-type Single struct{ Service commands.SingleRuns }
+type Single struct{ Service services.SingleRuns }
 
 func (h Single) Create(w http.ResponseWriter, r *http.Request) {
 	id, ok := httprequest.ID(w, chi.URLParam(r, "fetcher_id"))

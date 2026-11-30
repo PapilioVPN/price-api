@@ -4,8 +4,8 @@ import (
 	"context"
 	"strings"
 
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/engine/app/execution"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/engine/app/extraction"
+	"github.com/PapilioVPN/price-api/internal/modules/pricing/engine/app/services"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/engine/domain"
 )
 
@@ -25,7 +25,7 @@ type CollectionStore interface {
 // persistence failure. A failed write may already have applied some Redis effects.
 type Collection struct {
 	Configurations CollectionConfigurations
-	HTTP           *execution.Executor
+	HTTP           *services.Executor
 	Extraction     *extraction.Processor
 	Store          CollectionStore
 }

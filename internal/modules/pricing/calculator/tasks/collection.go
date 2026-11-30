@@ -5,8 +5,8 @@ import (
 
 	"github.com/hibiken/asynq"
 
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/app/commands"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/app/pipelines"
+	"github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/app/services"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/domain"
 	calculatorqueue "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/infra/asynq"
 )
@@ -14,7 +14,7 @@ import (
 type CollectionHandler struct {
 	Pipeline     pipelines.Collection
 	Events       calculatorqueue.Client
-	Publisher    commands.PricePublisher
+	Publisher    services.PricePublisher
 	MaxBatchSize int
 }
 
@@ -50,7 +50,7 @@ func (h CollectionHandler) ProcessTask(ctx context.Context, task *asynq.Task) er
 type ActiveHandler struct {
 	Pipeline  pipelines.Collection
 	Events    calculatorqueue.Client
-	Publisher commands.PricePublisher
+	Publisher services.PricePublisher
 }
 
 func (h ActiveHandler) ProcessTask(ctx context.Context, task *asynq.Task) error {

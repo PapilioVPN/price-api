@@ -14,7 +14,7 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/hibiken/asynq"
 
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/engine/app/commands"
+	"github.com/PapilioVPN/price-api/internal/modules/pricing/engine/app/services"
 	engineruns "github.com/PapilioVPN/price-api/internal/modules/pricing/engine/httpapi/runs"
 	enginequeue "github.com/PapilioVPN/price-api/internal/modules/pricing/engine/infra/asynq"
 	"github.com/PapilioVPN/price-api/internal/settings"
@@ -47,8 +47,8 @@ func newRequestFixture(t *testing.T) *requestFixture {
 	f := &requestFixture{ctx: t.Context(), router: chi.NewRouter(), queue: queue, inspector: inspector,
 		config: settings.EngineConfig{Queue: policy.Queue, Timeout: policy.Timeout, Retention: policy.Retention}, ids: []int64{1}, providerID: 1}
 	producer := enginequeue.Client{Queue: queue, QueueName: policy.Queue, Timeout: policy.Timeout, Retention: policy.Retention}
-	engineruns.RegisterRoutes(f.router, engineruns.Single{Service: commands.SingleRuns{Queue: producer}},
-		engineruns.Collection{Service: commands.CollectionRuns{Queue: producer, MaxBatchSize: 100}, MaxBodyBytes: 4096}, []byte(key), "engine-pricing", time.Second)
+	engineruns.RegisterRoutes(f.router, engineruns.Single{Service: services.SingleRuns{Queue: producer}},
+		engineruns.Collection{Service: services.CollectionRuns{Queue: producer, MaxBatchSize: 100}, MaxBodyBytes: 4096}, []byte(key), "engine-pricing", time.Second)
 	return f
 }
 

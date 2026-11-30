@@ -6,7 +6,6 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"go.uber.org/fx"
 
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/settings/app/commands"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/settings/app/services"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/settings/httpapi"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/settings/infra/postgres"
@@ -35,22 +34,22 @@ func newAssetCollection(repository postgres.AssetRepository) services.AssetColle
 	return services.AssetCollection{Repository: repository}
 }
 
-func newEngineChanges(single services.Single, schedule commands.EngineScheduler) commands.Engine {
-	return commands.Engine{Settings: single, Schedule: schedule}
+func newEngineChanges(single services.Single, schedule services.EngineScheduler) services.Engine {
+	return services.Engine{Settings: single, Schedule: schedule}
 }
 
 type assetChangeParams struct {
 	fx.In
 	Settings       services.AssetSingle
-	Schedule       commands.AssetScheduler
+	Schedule       services.AssetScheduler
 	Configurations cache.Forgetter `name:"calculator_configuration" optional:"true"`
 }
 
-func newAssetChanges(p assetChangeParams) commands.Asset {
-	return commands.Asset{Settings: p.Settings, Schedule: p.Schedule, Configurations: p.Configurations}
+func newAssetChanges(p assetChangeParams) services.Asset {
+	return services.Asset{Settings: p.Settings, Schedule: p.Schedule, Configurations: p.Configurations}
 }
 
-func registerRoutes(router chi.Router, single services.Single, assets services.AssetSingle, collection services.AssetCollection, engineChanges commands.Engine, assetChanges commands.Asset, httpCfg appsettings.HTTPConfig, authCfg appsettings.AuthConfig) {
+func registerRoutes(router chi.Router, single services.Single, assets services.AssetSingle, collection services.AssetCollection, engineChanges services.Engine, assetChanges services.Asset, httpCfg appsettings.HTTPConfig, authCfg appsettings.AuthConfig) {
 	httpapi.RegisterRoutes(router, httpapi.Single{Service: single, Changes: engineChanges, MaxBodyBytes: httpCfg.MaxBodyBytes},
 		httpapi.AssetSingle{Service: assets, Changes: assetChanges, MaxBodyBytes: httpCfg.MaxBodyBytes, MaxGroups: httpCfg.MaxBatchSize},
 		httpapi.AssetCollection{Service: collection, MaxBatchSize: httpCfg.MaxBatchSize},

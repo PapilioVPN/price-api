@@ -13,7 +13,7 @@ import (
 
 	"github.com/redis/go-redis/v9"
 
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/engine/app/queries"
+	"github.com/PapilioVPN/price-api/internal/modules/pricing/engine/app/services"
 	enginepg "github.com/PapilioVPN/price-api/internal/modules/pricing/engine/infra/postgres"
 	providerservices "github.com/PapilioVPN/price-api/internal/modules/sources/providers/app/services"
 	providerpg "github.com/PapilioVPN/price-api/internal/modules/sources/providers/infra/postgres"
@@ -44,7 +44,7 @@ func configurationWrite(t *testing.T, f *runtime, method, path, body string, sta
 
 func warmConfiguration(t *testing.T, f *runtime) {
 	t.Helper()
-	q := queries.Collection{Repository: enginepg.Repository{DB: f.pool}, Cache: f.configurations}
+	q := services.Collection{Repository: enginepg.Repository{DB: f.pool}, Cache: f.configurations}
 	if _, err := q.GetActive(t.Context()); err != nil {
 		t.Fatal(err)
 	}
@@ -148,7 +148,7 @@ func TestEngineConfigurationManagementWritesForgetAllViews(t *testing.T) {
 func TestEngineConfigurationReloadsCredentialMappingAndCascadeChanges(t *testing.T) {
 	f := newRuntime(t, 1, good)
 	f.ctx = t.Context()
-	q := queries.Single{Repository: enginepg.Repository{DB: f.pool}, Cache: f.configurations}
+	q := services.Single{Repository: enginepg.Repository{DB: f.pool}, Cache: f.configurations}
 	first, err := q.GetByFetcherID(f.ctx, f.ids[0])
 	if err != nil || first == nil {
 		t.Fatal(err)
@@ -208,7 +208,7 @@ func TestEngineConfigurationInvalidationFailurePreservesCommittedCredentials(t *
 func TestEngineConfigurationCallerTransactionInvalidatesAfterOuterCommit(t *testing.T) {
 	f := newRuntime(t, 1, good)
 	f.ctx = t.Context()
-	q := queries.Single{Repository: enginepg.Repository{DB: f.pool}, Cache: f.configurations}
+	q := services.Single{Repository: enginepg.Repository{DB: f.pool}, Cache: f.configurations}
 	if _, err := q.GetByFetcherID(f.ctx, f.ids[0]); err != nil {
 		t.Fatal(err)
 	}

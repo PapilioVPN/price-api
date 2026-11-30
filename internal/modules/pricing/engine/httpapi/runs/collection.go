@@ -5,13 +5,13 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/engine/app/commands"
+	"github.com/PapilioVPN/price-api/internal/modules/pricing/engine/app/services"
 	apiresponse "github.com/PapilioVPN/price-api/internal/modules/pricing/engine/httpapi/response"
 	"github.com/PapilioVPN/price-api/internal/shared/httprequest"
 )
 
 type Collection struct {
-	Service      commands.CollectionRuns
+	Service      services.CollectionRuns
 	MaxBodyBytes int64
 }
 

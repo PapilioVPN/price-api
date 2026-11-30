@@ -19,7 +19,7 @@ import (
 	"go.uber.org/fx"
 
 	"github.com/PapilioVPN/price-api/internal/modules/catalog"
-	calculatorcommands "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/app/commands"
+	"github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/app/services"
 	pricebridge "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/infra/bridge"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/derivations"
 	"github.com/PapilioVPN/price-api/internal/settings"
@@ -49,7 +49,7 @@ func fixture(t *testing.T, size int) (http.Handler, *pgxpool.Pool, *testutil.Que
 	queue, mux, policy, _ := testutil.Jobs(t)
 	_, cache, _ := testutil.Redis(t)
 	var router chi.Router
-	app := fx.New(fx.NopLogger, fx.Supply(fx.Annotate(&pricebridge.Publisher{}, fx.As(new(calculatorcommands.PricePublisher)))), fx.Supply(pool, queue, mux, cache, settings.CalculatorConfig{Queue: policy.Queue, Timeout: policy.Timeout, Retention: policy.Retention},
+	app := fx.New(fx.NopLogger, fx.Supply(fx.Annotate(&pricebridge.Publisher{}, fx.As(new(services.PricePublisher)))), fx.Supply(pool, queue, mux, cache, settings.CalculatorConfig{Queue: policy.Queue, Timeout: policy.Timeout, Retention: policy.Retention},
 		settings.HTTPConfig{MaxBodyBytes: 65536, MaxBatchSize: 100, RequestTimeout: time.Second, DefaultLimit: 2, MaxLimit: 100},
 		settings.AuthConfig{Key: signingKey, PricingScope: scope}),
 		fx.Provide(func() chi.Router { return chi.NewRouter() }), catalog.Module, derivations.Module, fx.Populate(&router))

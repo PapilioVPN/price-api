@@ -5,8 +5,8 @@ import (
 
 	"github.com/hibiken/asynq"
 
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/app/commands"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/app/pipelines"
+	"github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/app/services"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/domain"
 	calculatorqueue "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/infra/asynq"
 )
@@ -18,7 +18,7 @@ type ScheduleConfigurations interface {
 type ScheduledHandler struct {
 	Pipeline       pipelines.Single
 	Events         calculatorqueue.Client
-	Publisher      commands.PricePublisher
+	Publisher      services.PricePublisher
 	Configurations ScheduleConfigurations
 	Schedule       *calculatorqueue.Schedule
 }

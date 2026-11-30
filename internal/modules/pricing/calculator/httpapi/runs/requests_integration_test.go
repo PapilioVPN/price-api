@@ -16,7 +16,7 @@ import (
 	"github.com/hibiken/asynq"
 	"github.com/redis/go-redis/v9"
 
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/app/commands"
+	"github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/app/services"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/domain"
 	calculatorruns "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/httpapi/runs"
 	calculatorqueue "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/infra/asynq"
@@ -99,8 +99,8 @@ func TestCalculatorRunQueueFailureIsSanitizedAndPreservesCause(t *testing.T) {
 		t.Fatalf("native queue cause lost: %v", err)
 	}
 	router := chi.NewRouter()
-	calculatorruns.RegisterRoutes(router, calculatorruns.Single{Service: commands.SingleRuns{Queue: queue}},
-		calculatorruns.Collection{Service: commands.CollectionRuns{Queue: queue, MaxBatchSize: 100}, MaxBodyBytes: 4096}, []byte(signingKey), pricingScope, time.Second)
+	calculatorruns.RegisterRoutes(router, calculatorruns.Single{Service: services.SingleRuns{Queue: queue}},
+		calculatorruns.Collection{Service: services.CollectionRuns{Queue: queue, MaxBatchSize: 100}, MaxBodyBytes: 4096}, []byte(signingKey), pricingScope, time.Second)
 	r := httptest.NewRequest("POST", path(f.ids[0]), nil)
 	r.Header.Set("Authorization", "Bearer "+token(t, pricingScope, auth.Create))
 	w := httptest.NewRecorder()

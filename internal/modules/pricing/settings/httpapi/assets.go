@@ -5,7 +5,6 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/settings/app/commands"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/settings/app/services"
 	"github.com/PapilioVPN/price-api/internal/shared/httprequest"
 	"github.com/PapilioVPN/price-api/internal/shared/httpresponse"
@@ -13,7 +12,7 @@ import (
 
 type AssetSingle struct {
 	Service      services.AssetSingle
-	Changes      commands.Asset
+	Changes      services.Asset
 	MaxBodyBytes int64
 	MaxGroups    int
 }

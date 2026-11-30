@@ -10,7 +10,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/PapilioVPN/price-api/internal/modules/catalog/assets/app/queries"
+	"github.com/PapilioVPN/price-api/internal/modules/catalog/assets/app/services"
 	"github.com/PapilioVPN/price-api/internal/shared/httpresponse"
 )
 
@@ -22,7 +22,7 @@ type Entry struct {
 }
 
 type Handler struct {
-	Query queries.Catalog
+	Query services.Catalog
 }
 
 func (h Handler) All(w http.ResponseWriter, r *http.Request) {

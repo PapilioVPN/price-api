@@ -6,8 +6,8 @@ import (
 	"context"
 	"errors"
 
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/engine/app/execution"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/engine/app/extraction"
+	"github.com/PapilioVPN/price-api/internal/modules/pricing/engine/app/services"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/engine/domain"
 	logindomain "github.com/PapilioVPN/price-api/internal/modules/sources/logins/domain"
 )
@@ -27,7 +27,7 @@ type Result struct {
 
 // interpret is an in-memory phase over one fetcher's already closed response.
 // A mapping failure stays in the observation; only interrupted processing aborts.
-func interpret(ctx context.Context, processor *extraction.Processor, input domain.FetcherConfiguration, fetched execution.Result) (Result, error) {
+func interpret(ctx context.Context, processor *extraction.Processor, input domain.FetcherConfiguration, fetched services.Result) (Result, error) {
 	results, err := processor.Extract(ctx, input, fetched.Run, fetched.Response)
 	if err != nil {
 		return Result{}, err

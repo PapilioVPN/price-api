@@ -3,7 +3,6 @@ package httpapi
 import (
 	"net/http"
 
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/settings/app/commands"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/settings/app/services"
 	"github.com/PapilioVPN/price-api/internal/shared/httprequest"
 	"github.com/PapilioVPN/price-api/internal/shared/httpresponse"
@@ -11,7 +10,7 @@ import (
 
 type Single struct {
 	Service      services.Single
-	Changes      commands.Engine
+	Changes      services.Engine
 	MaxBodyBytes int64
 }
 

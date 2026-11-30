@@ -17,7 +17,6 @@ import (
 	calculatorruns "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/httpapi/runs"
 	calculatorqueue "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/infra/asynq"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/tasks"
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/settings/app/commands"
 	settingsservices "github.com/PapilioVPN/price-api/internal/modules/pricing/settings/app/services"
 	settingshttp "github.com/PapilioVPN/price-api/internal/modules/pricing/settings/httpapi"
 	settingspg "github.com/PapilioVPN/price-api/internal/modules/pricing/settings/infra/postgres"
@@ -28,7 +27,7 @@ import (
 func mountSettings(f *runtime) {
 	service := settingsservices.AssetSingle{Repository: settingspg.AssetRepository{DB: f.pool}, Groups: groupspg.Repository{DB: f.pool}}
 	settingshttp.RegisterRoutes(f.router, settingshttp.Single{},
-		settingshttp.AssetSingle{Service: service, Changes: commands.Asset{Settings: service, Schedule: f.schedule, Configurations: f.configurations}, MaxBodyBytes: 4096, MaxGroups: 100},
+		settingshttp.AssetSingle{Service: service, Changes: settingsservices.Asset{Settings: service, Schedule: f.schedule, Configurations: f.configurations}, MaxBodyBytes: 4096, MaxGroups: 100},
 		settingshttp.AssetCollection{}, []byte(signingKey), pricingScope, time.Second)
 }
 

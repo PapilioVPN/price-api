@@ -5,7 +5,7 @@ import (
 
 	"github.com/hibiken/asynq"
 
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/app/commands"
+	"github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/app/services"
 	pricedomain "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/domain"
 	calculatorqueue "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/infra/asynq"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/derivations/app/pipelines"
@@ -17,7 +17,7 @@ import (
 type CollectionHandler struct {
 	Pipeline     pipelines.Collection
 	Events       calculatorqueue.Client
-	Publisher    commands.PricePublisher
+	Publisher    services.PricePublisher
 	MaxBatchSize int
 }
 
@@ -46,7 +46,7 @@ func (h CollectionHandler) ProcessTask(ctx context.Context, task *asynq.Task) er
 type ActiveHandler struct {
 	Pipeline  pipelines.Collection
 	Events    calculatorqueue.Client
-	Publisher commands.PricePublisher
+	Publisher services.PricePublisher
 }
 
 func (h ActiveHandler) ProcessTask(ctx context.Context, task *asynq.Task) error {
@@ -68,7 +68,7 @@ func (h ActiveHandler) ProcessTask(ctx context.Context, task *asynq.Task) error 
 type SourcePriceSavedHandler struct {
 	Pipeline  pipelines.Collection
 	Events    calculatorqueue.Client
-	Publisher commands.PricePublisher
+	Publisher services.PricePublisher
 }
 
 func (h SourcePriceSavedHandler) ProcessTask(ctx context.Context, task *asynq.Task) error {
@@ -93,7 +93,7 @@ func (h SourcePriceSavedHandler) ProcessTask(ctx context.Context, task *asynq.Ta
 type SourcePricesSavedHandler struct {
 	Pipeline  pipelines.Collection
 	Events    calculatorqueue.Client
-	Publisher commands.PricePublisher
+	Publisher services.PricePublisher
 }
 
 func (h SourcePricesSavedHandler) ProcessTask(ctx context.Context, task *asynq.Task) error {
@@ -117,12 +117,12 @@ func (h SourcePricesSavedHandler) ProcessTask(ctx context.Context, task *asynq.T
 	}
 	return publishResults(ctx, task, h.Events, h.Publisher, results)
 }
-func publishResults(ctx context.Context, task *asynq.Task, events calculatorqueue.Client, publisher commands.PricePublisher, results []pricedomain.Result) error {
+func publishResults(ctx context.Context, task *asynq.Task, events calculatorqueue.Client, publisher services.PricePublisher, results []pricedomain.Result) error {
 	var summary Result
 	for _, result := range results {
 		summary.add(result)
 	}
-	receipt, err := commands.PublishPrices(ctx, events, publisher, results)
+	receipt, err := services.PublishPrices(ctx, events, publisher, results)
 	summary.EventTaskID = receipt.BubbleTaskID
 	summary.DerivationEventTaskID = receipt.DerivationTaskID
 	return completePublication(task, summary, err)

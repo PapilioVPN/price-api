@@ -12,7 +12,7 @@ import (
 
 	"github.com/hibiken/asynq"
 
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/app/commands"
+	"github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/app/services"
 	pricedomain "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/domain"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/derivations/tasks"
 	"github.com/PapilioVPN/price-api/internal/platform/auth"
@@ -20,7 +20,7 @@ import (
 
 func TestDerivedPriceEventsReadLatestCacheAndPreserveTrace(t *testing.T) {
 	f := newDerivedRuntime(t)
-	events, err := commands.PublishPrice(t.Context(), f.events(), nil, f.base)
+	events, err := services.PublishPrice(t.Context(), f.events(), nil, f.base)
 	if err != nil || events.BubbleTaskID == "" || events.DerivationTaskID == "" || events.BubbleTaskID == events.DerivationTaskID {
 		t.Fatal("independent native events", events, err)
 	}

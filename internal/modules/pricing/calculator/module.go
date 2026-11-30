@@ -15,11 +15,10 @@ import (
 	"github.com/redis/go-redis/v9"
 	"go.uber.org/fx"
 
-	assetqueries "github.com/PapilioVPN/price-api/internal/modules/catalog/assets/app/queries"
+	"github.com/PapilioVPN/price-api/internal/modules/catalog/assets/app/services"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/app/calculation"
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/app/commands"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/app/pipelines"
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/app/queries"
+	calculatorservices "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/app/services"
 	calculatorprices "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/httpapi/prices"
 	publicprices "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/httpapi/public"
 	calculatorruns "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/httpapi/runs"
@@ -30,16 +29,16 @@ import (
 	pricestore "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/infra/redis"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/tasks"
 	enginestore "github.com/PapilioVPN/price-api/internal/modules/pricing/engine/infra/redis"
-	settingscommands "github.com/PapilioVPN/price-api/internal/modules/pricing/settings/app/commands"
+	settingsservices "github.com/PapilioVPN/price-api/internal/modules/pricing/settings/app/services"
 	"github.com/PapilioVPN/price-api/internal/settings"
 	"github.com/PapilioVPN/price-api/internal/shared/cache"
 )
 
 var Module = fx.Module("calculator",
-	fx.Provide(fx.Annotate(newSchedule, fx.As(new(settingscommands.AssetScheduler)), fx.As(fx.Self()))),
+	fx.Provide(fx.Annotate(newSchedule, fx.As(new(settingsservices.AssetScheduler)), fx.As(fx.Self()))),
 	fx.Provide(newConfigurationCache),
 	fx.Provide(newPricePublisher, fx.Private),
-	fx.Provide(fx.Annotate(newNotifications, fx.As(new(commands.PricePublisher)))),
+	fx.Provide(fx.Annotate(newNotifications, fx.As(new(calculatorservices.PricePublisher)))),
 	fx.Provide(newCalculation, newSingleQuery, newCollectionQuery, newRepository, newStore, newQuotes, newSinglePipeline, newCollectionPipeline, newQueue, newSingleRuns, newCollectionRuns, fx.Private),
 	fx.Invoke(registerBridge, registerTasks, registerRoutes, registerPriceRoutes, registerSocketRoutes, registerSchedule),
 )
@@ -58,10 +57,10 @@ func newStore(p priceStoreParams) pricestore.Repository {
 func newQuotes(client *redis.Client) enginestore.Repository {
 	return enginestore.Repository{Client: client}
 }
-func newSinglePipeline(query queries.Single, quotes enginestore.Repository, store pricestore.Repository, calculator *calculation.Calculator) pipelines.Single {
+func newSinglePipeline(query calculatorservices.Single, quotes enginestore.Repository, store pricestore.Repository, calculator *calculation.Calculator) pipelines.Single {
 	return pipelines.Single{Calculator: calculator, Configurations: query, Quotes: quotes, Store: store}
 }
-func newCollectionPipeline(query queries.Collection, quotes enginestore.Repository, store pricestore.Repository, calculator *calculation.Calculator) pipelines.Collection {
+func newCollectionPipeline(query calculatorservices.Collection, quotes enginestore.Repository, store pricestore.Repository, calculator *calculation.Calculator) pipelines.Collection {
 	return pipelines.Collection{Calculator: calculator, Configurations: query, Quotes: quotes, Store: store}
 }
 
@@ -76,30 +75,30 @@ func newConfigurationCache(client *redis.Client, cfg settings.CalculatorConfig) 
 	return configurationCacheResult{Store: store, Invalidator: store}
 }
 
-func newSingleQuery(repository postgres.Repository, store *pricestore.ConfigurationCache) queries.Single {
-	return queries.Single{Repository: repository, Cache: store}
+func newSingleQuery(repository postgres.Repository, store *pricestore.ConfigurationCache) calculatorservices.Single {
+	return calculatorservices.Single{Repository: repository, Cache: store}
 }
 
-func newCollectionQuery(repository postgres.Repository, store *pricestore.ConfigurationCache) queries.Collection {
-	return queries.Collection{Repository: repository, Cache: store}
+func newCollectionQuery(repository postgres.Repository, store *pricestore.ConfigurationCache) calculatorservices.Collection {
+	return calculatorservices.Collection{Repository: repository, Cache: store}
 }
 
 func newQueue(client *asynq.Client, cfg settings.CalculatorConfig) calculatorqueue.Client {
 	return calculatorqueue.Client{Queue: client, QueueName: cfg.Queue, Timeout: cfg.Timeout, Retention: cfg.Retention, MaxRetry: cfg.MaxRetry}
 }
-func newSingleRuns(queue calculatorqueue.Client) commands.SingleRuns {
-	return commands.SingleRuns{Queue: queue}
+func newSingleRuns(queue calculatorqueue.Client) calculatorservices.SingleRuns {
+	return calculatorservices.SingleRuns{Queue: queue}
 }
-func newCollectionRuns(queue calculatorqueue.Client, cfg settings.HTTPConfig) commands.CollectionRuns {
-	return commands.CollectionRuns{Queue: queue, MaxBatchSize: cfg.MaxBatchSize}
+func newCollectionRuns(queue calculatorqueue.Client, cfg settings.HTTPConfig) calculatorservices.CollectionRuns {
+	return calculatorservices.CollectionRuns{Queue: queue, MaxBatchSize: cfg.MaxBatchSize}
 }
-func registerTasks(mux *asynq.ServeMux, single pipelines.Single, collection pipelines.Collection, cfg settings.HTTPConfig, repository postgres.Repository, schedule *calculatorqueue.Schedule, events calculatorqueue.Client, publisher commands.PricePublisher) {
+func registerTasks(mux *asynq.ServeMux, single pipelines.Single, collection pipelines.Collection, cfg settings.HTTPConfig, repository postgres.Repository, schedule *calculatorqueue.Schedule, events calculatorqueue.Client, publisher calculatorservices.PricePublisher) {
 	mux.Handle(calculatorqueue.TypeSingle, tasks.SingleHandler{Pipeline: single, Events: events, Publisher: publisher})
 	mux.Handle(calculatorqueue.TypeCollection, tasks.CollectionHandler{Pipeline: collection, Events: events, Publisher: publisher, MaxBatchSize: cfg.MaxBatchSize})
 	mux.Handle(calculatorqueue.TypeActive, tasks.ActiveHandler{Pipeline: collection, Events: events, Publisher: publisher})
 	mux.Handle(calculatorqueue.TypeScheduled, tasks.ScheduledHandler{Pipeline: single, Events: events, Publisher: publisher, Configurations: repository, Schedule: schedule})
 }
-func registerRoutes(router chi.Router, single commands.SingleRuns, collection commands.CollectionRuns, httpCfg settings.HTTPConfig, authCfg settings.AuthConfig) {
+func registerRoutes(router chi.Router, single calculatorservices.SingleRuns, collection calculatorservices.CollectionRuns, httpCfg settings.HTTPConfig, authCfg settings.AuthConfig) {
 	calculatorruns.RegisterRoutes(router, calculatorruns.Single{Service: single}, calculatorruns.Collection{Service: collection, MaxBodyBytes: httpCfg.MaxBodyBytes},
 		[]byte(authCfg.Key), authCfg.PricingScope, httpCfg.RequestTimeout)
 }
@@ -115,7 +114,7 @@ func newSchedule(p scheduleParams) *calculatorqueue.Schedule {
 }
 
 func registerSchedule(lifecycle fx.Lifecycle, schedule *calculatorqueue.Schedule, repository postgres.Repository, cfg settings.CalculatorConfig) {
-	loader := commands.Schedules{Repository: repository, Schedule: schedule}
+	loader := calculatorservices.Schedules{Repository: repository, Schedule: schedule}
 	lifecycle.Append(fx.Hook{
 		OnStart: func(startCtx context.Context) error {
 			ctx, cancel := context.WithTimeout(startCtx, cfg.Timeout)
@@ -132,9 +131,9 @@ func registerSchedule(lifecycle fx.Lifecycle, schedule *calculatorqueue.Schedule
 	})
 }
 
-func registerPriceRoutes(router chi.Router, store pricestore.Repository, catalog assetqueries.Catalog, httpCfg settings.HTTPConfig, authCfg settings.AuthConfig) {
+func registerPriceRoutes(router chi.Router, store pricestore.Repository, catalog services.Catalog, httpCfg settings.HTTPConfig, authCfg settings.AuthConfig) {
 	calculatorprices.RegisterRoutes(router, calculatorprices.Single{Store: store}, calculatorprices.Collection{Store: store, MaxBatchSize: httpCfg.MaxBatchSize}, []byte(authCfg.Key), authCfg.PricingScope, httpCfg.RequestTimeout)
-	publicprices.RegisterRoutes(router, publicprices.Single{Query: queries.PublicSingle{Catalog: catalog, Prices: store}}, publicprices.Collection{Query: queries.PublicCollection{Catalog: catalog, Prices: store}}, httpCfg.RequestTimeout)
+	publicprices.RegisterRoutes(router, publicprices.Single{Query: calculatorservices.PublicSingle{Catalog: catalog, Prices: store}}, publicprices.Collection{Query: calculatorservices.PublicCollection{Catalog: catalog, Prices: store}}, httpCfg.RequestTimeout)
 }
 
 func newPricePublisher(pool *pgxpool.Pool, cfg settings.BridgeConfig) (*pricebridge.Publisher, error) {
@@ -168,12 +167,12 @@ type notificationParams struct {
 	fx.In
 	Bridge  *pricebridge.Publisher
 	Client  *redis.Client
-	Catalog assetqueries.Catalog
+	Catalog services.Catalog
 	Config  settings.WebSocketConfig `optional:"true"`
 }
 
-func newNotifications(p notificationParams) commands.Notifications {
-	n := commands.Notifications{Bridge: p.Bridge, Catalog: p.Catalog}
+func newNotifications(p notificationParams) calculatorservices.Notifications {
+	n := calculatorservices.Notifications{Bridge: p.Bridge, Catalog: p.Catalog}
 	if p.Config.Enabled {
 		n.Updates = pricestore.Updates{Client: p.Client, Channel: p.Config.Channel, EncodePrivate: sockets.EncodePrivate}
 	}

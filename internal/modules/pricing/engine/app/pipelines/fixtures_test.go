@@ -16,9 +16,9 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/engine/app/execution"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/engine/app/extraction"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/engine/app/pipelines"
+	"github.com/PapilioVPN/price-api/internal/modules/pricing/engine/app/services"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/engine/domain"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/engine/infra/httpgateway"
 	enginepg "github.com/PapilioVPN/price-api/internal/modules/pricing/engine/infra/postgres"
@@ -130,7 +130,7 @@ func setup(t *testing.T, size int, handler http.HandlerFunc) *fixture {
 	transport := &transportObserver{RoundTripper: httpClient.Transport}
 	httpClient.Transport = transport
 	f.store = &phaseStore{Repository: engineredis.Repository{Client: client}, t: t, pool: pool, transport: transport}
-	executor := &execution.Executor{Gateway: httpgateway.Client{HTTP: &httpClient, MaxResponseBytes: 4096}}
+	executor := &services.Executor{Gateway: httpgateway.Client{HTTP: &httpClient, MaxResponseBytes: 4096}}
 	processor := &extraction.Processor{}
 	configurations := enginepg.Repository{DB: pool}
 	f.single = pipelines.Single{Configurations: configurations, HTTP: executor, Extraction: processor, Store: f.store}

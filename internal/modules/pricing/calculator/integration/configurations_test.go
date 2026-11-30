@@ -17,7 +17,7 @@ import (
 
 	"github.com/PapilioVPN/price-api/internal/modules/catalog"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing"
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/app/queries"
+	"github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/app/services"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/domain"
 	calculatorpg "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/infra/postgres"
 	calculatorstore "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/infra/redis"
@@ -83,10 +83,10 @@ func configurationWrite(t *testing.T, f *runtime, method, path, body string, sta
 func warmConfiguration(t *testing.T, f *runtime) *domain.Configuration {
 	t.Helper()
 	repo := calculatorpg.Repository{DB: f.pool}
-	if _, err := (queries.Collection{Repository: repo, Cache: f.configurations}).GetActive(t.Context()); err != nil {
+	if _, err := (services.Collection{Repository: repo, Cache: f.configurations}).GetActive(t.Context()); err != nil {
 		t.Fatal(err)
 	}
-	value, err := (queries.Single{Repository: repo, Cache: f.configurations}).GetByAssetID(t.Context(), f.ids[0])
+	value, err := (services.Single{Repository: repo, Cache: f.configurations}).GetByAssetID(t.Context(), f.ids[0])
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -9,16 +9,16 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/derivations/app/commands"
+	"github.com/PapilioVPN/price-api/internal/modules/pricing/derivations/app/services"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/derivations/domain"
 	"github.com/PapilioVPN/price-api/internal/platform/auth"
 	"github.com/PapilioVPN/price-api/internal/shared/httprequest"
 	"github.com/PapilioVPN/price-api/internal/shared/httpresponse"
 )
 
-type Single struct{ Service commands.SingleRuns }
+type Single struct{ Service services.SingleRuns }
 type Collection struct {
-	Service      commands.CollectionRuns
+	Service      services.CollectionRuns
 	MaxBodyBytes int64
 }
 type CollectionRequest struct {

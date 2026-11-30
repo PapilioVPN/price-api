@@ -15,9 +15,9 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 
-	assetqueries "github.com/PapilioVPN/price-api/internal/modules/catalog/assets/app/queries"
+	"github.com/PapilioVPN/price-api/internal/modules/catalog/assets/app/services"
 	assetstore "github.com/PapilioVPN/price-api/internal/modules/catalog/assets/infra/postgres"
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/app/queries"
+	calculatorservices "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/app/services"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/domain"
 	publicprices "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/httpapi/public"
 	pricestore "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/infra/redis"
@@ -36,9 +36,9 @@ func TestPublicPricesReadOnlyFinalAmountsByCode(t *testing.T) {
 	ctx, client, counter := testutil.Redis(t)
 	store := pricestore.Repository{Client: client}
 	_, pool, sqlCount := testutil.Postgres(t)
-	catalog := assetqueries.Catalog{Repository: assetstore.Repository{DB: pool}}
+	catalog := services.Catalog{Repository: assetstore.Repository{DB: pool}}
 	router := chi.NewRouter()
-	publicprices.RegisterRoutes(router, publicprices.Single{Query: queries.PublicSingle{Catalog: catalog, Prices: store}}, publicprices.Collection{Query: queries.PublicCollection{Catalog: catalog, Prices: store}}, time.Second)
+	publicprices.RegisterRoutes(router, publicprices.Single{Query: calculatorservices.PublicSingle{Catalog: catalog, Prices: store}}, publicprices.Collection{Query: calculatorservices.PublicCollection{Catalog: catalog, Prices: store}}, time.Second)
 	get := func(path string) *httptest.ResponseRecorder {
 		w := httptest.NewRecorder()
 		router.ServeHTTP(w, httptest.NewRequest("GET", path, nil))

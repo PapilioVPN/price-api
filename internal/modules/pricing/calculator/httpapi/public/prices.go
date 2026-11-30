@@ -7,14 +7,14 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/app/queries"
+	"github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/app/services"
 	apiresponse "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/httpapi/response"
 	"github.com/PapilioVPN/price-api/internal/shared/httprequest"
 	"github.com/PapilioVPN/price-api/internal/shared/httpresponse"
 )
 
-type Single struct{ Query queries.PublicSingle }
-type Collection struct{ Query queries.PublicCollection }
+type Single struct{ Query services.PublicSingle }
+type Collection struct{ Query services.PublicCollection }
 
 type Price struct {
 	Code  string `json:"code"`

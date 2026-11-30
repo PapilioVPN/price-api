@@ -6,7 +6,6 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"go.uber.org/fx"
 
-	"github.com/PapilioVPN/price-api/internal/modules/catalog/assets/app/queries"
 	"github.com/PapilioVPN/price-api/internal/modules/catalog/assets/app/services"
 	"github.com/PapilioVPN/price-api/internal/modules/catalog/assets/httpapi"
 	publiccatalog "github.com/PapilioVPN/price-api/internal/modules/catalog/assets/httpapi/public"
@@ -41,7 +40,7 @@ func newCollection(repository postgres.Repository) services.Collection {
 	return services.Collection{Repository: repository}
 }
 
-func registerRoutes(router chi.Router, single services.Single, collection services.Collection, catalog queries.Catalog, httpCfg settings.HTTPConfig, authCfg settings.AuthConfig) {
+func registerRoutes(router chi.Router, single services.Single, collection services.Collection, catalog services.Catalog, httpCfg settings.HTTPConfig, authCfg settings.AuthConfig) {
 	publiccatalog.RegisterRoutes(router, publiccatalog.Handler{Query: catalog}, httpCfg.RequestTimeout)
 	router.Mount("/admin/assets", httpapi.Routes(
 		httpapi.Single{Service: single, MaxBodyBytes: httpCfg.MaxBodyBytes},
@@ -53,6 +52,6 @@ func registerRoutes(router chi.Router, single services.Single, collection servic
 	))
 }
 
-func newCatalog(repository postgres.Repository) queries.Catalog {
-	return queries.Catalog{Repository: repository}
+func newCatalog(repository postgres.Repository) services.Catalog {
+	return services.Catalog{Repository: repository}
 }

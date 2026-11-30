@@ -5,7 +5,7 @@ import (
 
 	"github.com/hibiken/asynq"
 
-	"github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/app/commands"
+	"github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/app/services"
 	calculatorqueue "github.com/PapilioVPN/price-api/internal/modules/pricing/calculator/infra/asynq"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/derivations/app/pipelines"
 	"github.com/PapilioVPN/price-api/internal/modules/pricing/derivations/app/validation"
@@ -16,7 +16,7 @@ import (
 type SingleHandler struct {
 	Pipeline  pipelines.Single
 	Events    calculatorqueue.Client
-	Publisher commands.PricePublisher
+	Publisher services.PricePublisher
 }
 
 func (h SingleHandler) ProcessTask(ctx context.Context, task *asynq.Task) error {
@@ -37,7 +37,7 @@ func (h SingleHandler) ProcessTask(ctx context.Context, task *asynq.Task) error 
 	}
 	var summary Result
 	summary.add(result)
-	receipt, err := commands.PublishPrice(ctx, h.Events, h.Publisher, result)
+	receipt, err := services.PublishPrice(ctx, h.Events, h.Publisher, result)
 	summary.EventTaskID = receipt.BubbleTaskID
 	summary.DerivationEventTaskID = receipt.DerivationTaskID
 	return completePublication(task, summary, err)
